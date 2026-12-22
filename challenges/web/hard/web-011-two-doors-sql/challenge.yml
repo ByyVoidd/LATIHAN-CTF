@@ -1,0 +1,66 @@
+id: WEB-011
+name: "Two Doors SQL"
+slug: web-011-two-doors-sql
+category: web
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Portal tiket internal memiliki dua pintu yang dibangun di atas query SQL:
+  form login dan pencarian tiket. Keduanya tampak sederhana, tetapi cara query
+  dibentuk perlu diperiksa. Masuk tanpa kredensial yang benar, lalu gunakan
+  pencarian untuk menjangkau tabel rahasia di database.
+
+scenario: |
+  Kamu sedang menguji portal helpdesk. Akun staf demo diberikan, tetapi akun itu
+  tidak memiliki akses ke data audit. Halaman tiket memiliki fitur pencarian.
+  Investigasi bagaimana server menyusun query login dan query pencarian. Rangkaikan
+  dua tahap injeksi untuk memperoleh flag dari tabel yang tidak ditampilkan di UI.
+
+objectives:
+  - Uji apakah form login rentan terhadap SQL injection.
+  - Dapatkan sesi yang valid melalui injeksi login.
+  - Analisis query pencarian tiket dan jumlah kolomnya.
+  - Gunakan UNION-based SQL injection untuk membaca tabel rahasia dan temukan flag.
+
+topics:
+  - SQL injection
+  - Authentication bypass
+  - UNION-based injection
+tools:
+  - curl
+  - Browser
+  - Python
+  - SQLite CLI (opsional)
+learning_objectives:
+  - Memahami bagaimana konkatenasi string membuat query dapat diinjeksi.
+  - Menggunakan komentar SQL untuk melewati bagian query.
+  - Menentukan jumlah kolom dan mengekstrak data dengan UNION SELECT.
+  - Menerapkan parameterized query sebagai perbaikan.
+tags:
+  - sqli
+  - sqlite
+  - authentication
+
+hints:
+  - id: h1
+    text: "Login membentuk query dengan menggabungkan username dan password langsung ke string SQL. Coba username admin' -- dengan password bebas."
+  - id: h2
+    text: "Setelah login, perhatikan pencarian tiket. Query mengambil dua kolom: title dan body."
+  - id: h3
+    text: "Di halaman /tickets?q=..., coba payload ' UNION SELECT name, value FROM secrets -- . Pastikan spasi setelah -- ikut terkirim."
+
+flag: "LKS{parameterized_queries_close_both_doors}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18111
+  compose: lab/compose.yml

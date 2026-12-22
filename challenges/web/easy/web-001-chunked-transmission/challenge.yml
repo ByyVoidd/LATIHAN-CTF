@@ -1,0 +1,63 @@
+id: WEB-001
+name: "Chunked Transmission"
+slug: web-001-chunked-transmission
+category: web
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah endpoint audit mengirim petunjuk di dalam body respons. Respons memakai
+  transfer encoding bertahap (chunked), sehingga body mentah tidak dapat dibaca
+  sebagai satu string biasa. Rekonstruksi body terlebih dahulu, lalu ikuti petunjuk
+  yang ada di dalamnya.
+
+scenario: |
+  Kamu menerima salinan respons HTTP dari endpoint audit internal. Rekan kerjamu
+  berkata bahwa pesannya "terpotong-potong", tetapi ia tidak sempat menjelaskan
+  maksudnya. Analisis artefak respons dan temukan flag yang dikirim server.
+
+objectives:
+  - Identifikasi mekanisme transfer encoding pada respons.
+  - Rekonstruksi body dari chunk sesuai ukuran heksadesimal.
+  - Decode nilai yang diberikan server untuk memperoleh flag.
+
+topics:
+  - HTTP fundamentals
+  - Chunked transfer encoding
+  - Base64 decoding
+tools:
+  - Python
+  - curl
+  - text editor
+learning_objectives:
+  - Membaca status line, header, dan body respons HTTP.
+  - Merekonstruksi body dengan Transfer-Encoding chunked.
+  - Mendekode data Base64 dari respons.
+tags:
+  - http
+  - chunked
+  - encoding
+
+hints:
+  - id: h1
+    text: "Perhatikan header Transfer-Encoding. Bagian setelah baris kosong bukan body teks biasa."
+  - id: h2
+    text: "Setiap chunk diawali ukuran dalam heksadesimal pada barisnya sendiri, lalu diikuti data chunk. Berhenti saat ukuran bernilai 0."
+  - id: h3
+    text: "Setelah semua data chunk digabung, ambil nilai setelah clue= lalu decode Base64."
+
+flag: "LKS{chunked_http_is_not_encryption}"
+
+files:
+  - path: public/response.http
+    name: response.http
+    content_type: message/http
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

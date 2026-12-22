@@ -1,0 +1,65 @@
+id: WEB-005
+name: "Source of the Secret"
+slug: web-005-source-of-the-secret
+category: web
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah modul Python lama tertinggal di direktori publik. Halaman web hanya
+  menampilkan banner pemeliharaan, tetapi modul tersebut memiliki fungsi yang
+  menyusun nilai untuk endpoint debug. Baca kode sumbernya untuk memahami cara
+  nilai tersebut dibentuk.
+
+scenario: |
+  Saat memeriksa arsip halaman pemeliharaan, kamu menemukan `app.py` dan sebuah
+  catatan singkat. Tidak ada server yang berjalan. Tugasmu adalah menganalisis
+  source code dan merekonstruksi nilai yang dihasilkan fungsi debug.
+
+objectives:
+  - Baca alur fungsi pada source code.
+  - Pahami transformasi data yang dilakukan sebelum nilai debug dibentuk.
+  - Jalankan atau tiru logika tersebut untuk memperoleh flag.
+
+topics:
+  - Source code analysis
+  - Python fundamentals
+  - Hexadecimal decoding
+tools:
+  - Python
+  - Text editor
+learning_objectives:
+  - Membaca fungsi Python dan memahami alur datanya.
+  - Mengenali encoding heksadesimal di dalam source code.
+  - Menjalankan fungsi yang relevan tanpa menebak-nebak nilai flag.
+tags:
+  - source-code
+  - python
+  - hex
+
+hints:
+  - id: h1
+    text: "Fokus pada konstanta HEX_CHUNKS dan fungsi build_flag()."
+  - id: h2
+    text: "Setiap elemen HEX_CHUNKS didekode dari heksadesimal menjadi teks UTF-8."
+  - id: h3
+    text: "Kedua hasil decode digabungkan berurutan. Kamu bisa mengimpor file app.py dan memanggil build_flag()."
+
+flag: "LKS{read_the_code_not_just_the_page}"
+
+files:
+  - path: public/app.py
+    name: app.py
+    content_type: text/x-python
+  - path: public/README.txt
+    name: README.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

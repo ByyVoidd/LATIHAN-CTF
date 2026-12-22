@@ -1,0 +1,67 @@
+id: WEB-010
+name: "Mass Assignment Market"
+slug: web-010-mass-assignment-market
+category: web
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Sebuah API pasar komunitas memiliki endpoint profil yang menerima JSON dari klien.
+  Dokumentasinya hanya menyebut field `display_name` dan `note`, tetapi implementasi
+  server memakai daftar field yang lebih longgar saat memperbarui profil. Uji apakah
+  field yang tidak seharusnya dapat diubah dari klien ikut tersimpan.
+
+scenario: |
+  Kamu mendapatkan akun demo untuk API pasar. Akun ini berperan sebagai member biasa
+  dan tidak boleh mengakses laporan admin. Analisis endpoint pembaruan profil dan
+  coba kirim field tambahan yang tidak ada di dokumentasi. Jika berhasil menaikkan
+  role, ambil laporan admin yang berisi flag.
+
+objectives:
+  - Login ke API dan pelajari bentuk respons profil.
+  - Bandingkan dokumentasi dengan perilaku endpoint pembaruan profil.
+  - Uji apakah field role dapat diubah melalui payload JSON.
+  - Akses endpoint admin setelah role berubah dan temukan flag.
+
+topics:
+  - API security
+  - Mass assignment
+  - Broken access control
+tools:
+  - curl
+  - Python
+  - Postman atau HTTP client lain
+learning_objectives:
+  - Memahami risiko binding seluruh field dari input klien ke model internal.
+  - Mengenali perbedaan dokumentasi API dan implementasi server.
+  - Menguji eskalasi hak akses melalui field yang tidak diizinkan.
+tags:
+  - api
+  - mass-assignment
+  - json
+
+hints:
+  - id: h1
+    text: "Lihat API notes. Login memakai JSON dan mengembalikan token Bearer."
+  - id: h2
+    text: "GET /api/profile menampilkan field role. Meskipun dokumentasi hanya menyebut display_name dan note, coba kirim role di PUT /api/profile."
+  - id: h3
+    text: "Setelah role menjadi admin, panggil GET /api/admin/export dengan token yang sama."
+
+flag: "LKS{bind_only_fields_you_expect}"
+
+files:
+  - path: public/api-notes.txt
+    name: api-notes.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18110
+  compose: lab/compose.yml

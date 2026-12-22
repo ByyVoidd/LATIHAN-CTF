@@ -1,0 +1,65 @@
+id: WEB-012
+name: "Polyglot Avatar"
+slug: web-012-polyglot-avatar
+category: web
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Layanan avatar menerima upload file dan hanya memeriksa header Content-Type
+  yang dikirim klien. File disimpan dengan nama aslinya, lalu dapat diakses
+  melalui `/uploads/<nama-file>`. Layanan juga memiliki fitur pratinjau yang
+  memperlakukan file `.py` secara khusus. Analisis validasi upload dan cari cara
+  agar file yang diunggah diproses sebagai kode.
+
+scenario: |
+  Kamu sedang menguji portal avatar internal. Kebijakan di halaman hanya menyebut
+  bahwa file harus bertipe image/png. Tidak ada pemeriksaan isi file yang terlihat.
+  Tugasmu adalah mengunggah file yang lolos validasi tetapi tetap dieksekusi oleh
+  fitur pratinjau di `/uploads/`.
+
+objectives:
+  - Pahami validasi upload yang diterapkan server.
+  - Uji apakah Content-Type dan ekstensi file diperiksa secara terpisah.
+  - Unggah file yang melewati validasi tetapi memiliki ekstensi berbahaya.
+  - Akses file melalui endpoint pratinjau untuk memperoleh flag.
+
+topics:
+  - File upload validation
+  - Unrestricted file upload
+  - Remote code execution concept
+tools:
+  - curl
+  - Python
+  - Browser
+learning_objectives:
+  - Memahami bahwa Content-Type dari klien tidak dapat dipercaya.
+  - Mengenali bahaya menyimpan upload dengan ekstensi asli di direktori yang dieksekusi.
+  - Menyusun validasi upload yang memeriksa isi, ekstensi, lokasi, dan cara penyajian file.
+tags:
+  - file-upload
+  - validation
+  - rce
+
+hints:
+  - id: h1
+    text: "Form upload biasa akan mengirim Content-Type sesuai ekstensi file. Gunakan curl agar Content-Type bisa diatur manual."
+  - id: h2
+    text: "Server hanya mengecek Content-Type image/png. Nama file dipertahankan, dan file .py di /uploads/ dijalankan sebagai pratinjau."
+  - id: h3
+    text: "Buat file preview.py berisi print(os.environ['LAB_FLAG']), lalu unggah dengan curl -F 'file=@preview.py;type=image/png' ke /upload. Buka /uploads/preview.py."
+
+flag: "LKS{validate_extension_content_and_execution_path}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18112
+  compose: lab/compose.yml

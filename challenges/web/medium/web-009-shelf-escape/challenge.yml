@@ -1,0 +1,64 @@
+id: WEB-009
+name: "Shelf Escape"
+slug: web-009-shelf-escape
+category: web
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Layanan File Shelf menyajikan dokumen melalui parameter `file` pada
+  `/download?file=...`. Dokumen publik berada di bawah web root, sedangkan file
+  rahasia layanan disimpan di direktori terpisah di luar web root. Analisis cara
+  server membentuk path file dan uji apakah batas direktori dapat dilewati.
+
+scenario: |
+  Kamu menemukan repositori dokumen internal. Hanya ada dua dokumen publik yang
+  ditautkan dari beranda. Panduan di dalamnya menyebut bahwa file publik berada
+  di web root, tetapi server tidak menampilkan isi direktori. Selidiki bagaimana
+  parameter `file` diproses dan coba jangkau file di luar web root.
+
+objectives:
+  - Petakan endpoint download dan parameter yang dipakai.
+  - Pahami bagaimana path file dibentuk dari input pengguna.
+  - Uji path traversal untuk keluar dari web root.
+  - Baca file rahasia layanan dan temukan flag.
+
+topics:
+  - Path traversal
+  - Directory traversal
+  - Input validation
+tools:
+  - Browser
+  - curl
+  - Python
+learning_objectives:
+  - Mengenali pola endpoint download yang memakai nama file dari pengguna.
+  - Memahami risiko penggabungan path tanpa normalisasi dan validasi.
+  - Menguji traversal dengan urutan `../` dan encoding URL.
+tags:
+  - path-traversal
+  - file-download
+  - input-validation
+
+hints:
+  - id: h1
+    text: "Buka welcome.txt dan manuals/guide.txt. Perhatikan bahwa parameter file berisi path relatif."
+  - id: h2
+    text: "Web root berada di /srv/www. Direktori rahasia berada satu tingkat di atasnya, yaitu /srv/secret."
+  - id: h3
+    text: "Coba file=../secret/flag.txt. Jika perlu, encode menjadi %2E%2E%2Fsecret%2Fflag.txt."
+
+flag: "LKS{normalize_paths_before_reading_files}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18109
+  compose: lab/compose.yml

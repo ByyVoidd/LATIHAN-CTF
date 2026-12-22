@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Date: Tue, 01 Dec 2026 09:30:05 GMT
+Server: ProxyDiag/1.8
+X-Diag-Method: headers
+X-Diag-Service: tell
+X-Diag-Region: the_story
+Content-Type: text/plain; charset=utf-8
+Content-Length: 118
+Connection: close
+
+diagnostic=complete
+flag_format=LKS{method_service_region}
+note=Nilai method, service, dan region berasal dari header X-Diag-* yang sesuai.

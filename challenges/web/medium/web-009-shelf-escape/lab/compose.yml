@@ -1,0 +1,34 @@
+name: lks-web-009-shelf-escape
+services:
+  lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lks-web-009-shelf-escape:local
+    container_name: lks-web-009-shelf-escape
+    restart: "no"
+    ports:
+      - "127.0.0.1:18109:8080"
+    environment:
+      LAB_FLAG: "${LAB_FLAG:-}"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+      - /srv/www:size=1m,mode=1777
+      - /srv/secret:size=1m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 96m
+    pids_limit: 64
+    cpus: 0.50
+    networks:
+      - lab-internal
+networks:
+  lab-internal:
+    name: lks-web-009-shelf-escape-internal
+    internal: true
+    driver: bridge

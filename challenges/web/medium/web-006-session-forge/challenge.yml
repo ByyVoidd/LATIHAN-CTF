@@ -1,0 +1,64 @@
+id: WEB-006
+name: "Session Forge"
+slug: web-006-session-forge
+category: web
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Portal laporan internal menyimpan seluruh data sesi di dalam cookie yang dikirim
+  ke browser. Aplikasi membaca cookie tersebut untuk menentukan identitas dan role.
+  Masuk dengan akun demo, periksa bagaimana cookie dibentuk, lalu lihat apakah
+  integritasnya benar-benar dilindungi.
+
+scenario: |
+  Kamu diberi akses ke portal laporan internal sebagai tamu. Halaman dashboard
+  menyebut adanya laporan admin di `/admin/export`, tetapi tamu tidak diizinkan
+  membukanya. Sebagai peserta latihan, kamu boleh memodifikasi cookie di browser
+  atau HTTP client untuk menguji apakah server memercayai isi cookie mentah.
+
+objectives:
+  - Login dengan akun demo dan ambil cookie sesi.
+  - Analisis format cookie sesi.
+  - Uji apakah server memverifikasi integritas data sesi sebelum memakai role dari cookie.
+  - Akses laporan admin dan temukan flag.
+
+topics:
+  - Session management
+  - Cookie tampering
+  - Client-side trust
+tools:
+  - Browser developer tools
+  - curl
+  - Python
+learning_objectives:
+  - Memahami bahwa cookie dapat dibaca dan diubah pengguna.
+  - Mengenali sesi yang menyimpan data penting tanpa tanda tangan atau enkripsi.
+  - Menerapkan prinsip jangan memercayai data sesi dari klien.
+tags:
+  - session
+  - cookie
+  - base64
+
+hints:
+  - id: h1
+    text: "Login dengan guest / guest123. Lihat nilai cookie session di browser atau cookie jar."
+  - id: h2
+    text: "Nilai cookie tampak seperti Base64 URL-safe. Decode dan lihat objek JSON di dalamnya."
+  - id: h3
+    text: "Ubah role di JSON menjadi admin, encode ulang, lalu kirim sebagai cookie session ke /admin/export."
+
+flag: "LKS{never_trust_the_cookie_payload}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18106
+  compose: lab/compose.yml

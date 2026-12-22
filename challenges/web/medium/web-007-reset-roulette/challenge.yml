@@ -1,0 +1,64 @@
+id: WEB-007
+name: "Reset Roulette"
+slug: web-007-reset-roulette
+category: web
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Portal operator memiliki fitur lupa password. Token reset tidak dikirim lewat
+  email, melainkan dibuat ulang oleh aplikasi dari data yang dapat diprediksi.
+  Aplikasi masih memuat helper JavaScript lama untuk menghitung token tersebut.
+  Analisis alur reset, buat token yang valid, lalu ambil alih akun operator.
+
+scenario: |
+  Kamu menemukan portal operator regional dengan halaman login dan endpoint
+  `/forgot`. Tidak ada email yang dikirim. Halaman login memuat script legacy
+  `/static/reset.js`. Tugasmu adalah memahami cara token reset dibuat dan
+  menggunakannya untuk mengganti password operator.
+
+objectives:
+  - Pelajari alur lupa password dan endpoint reset.
+  - Analisis algoritma token pada script legacy.
+  - Buat token yang valid untuk akun operator.
+  - Reset password, login, dan akses halaman admin untuk memperoleh flag.
+
+topics:
+  - Authentication weaknesses
+  - Password reset flaws
+  - Predictable tokens
+tools:
+  - Browser developer tools
+  - curl
+  - Python
+learning_objectives:
+  - Menilai keamanan mekanisme reset password.
+  - Mengenali token yang dapat diprediksi dari data publik.
+  - Menghitung ulang token dari algoritma yang terekspos.
+tags:
+  - authentication
+  - reset-token
+  - predictable
+
+hints:
+  - id: h1
+    text: "Buka halaman login dan periksa script /static/reset.js. Script itu memuat fungsi legacyResetToken."
+  - id: h2
+    text: "Endpoint POST /forgot untuk username operator mengembalikan utc_date. Token adalah 6 karakter hex pertama dari rolling hash username:utc_date."
+  - id: h3
+    text: "Setelah token dihitung, kirim POST /reset dengan username, token, dan new_password. Lalu login lewat POST /login."
+
+flag: "LKS{predictable_reset_tokens_break_accounts}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18107
+  compose: lab/compose.yml

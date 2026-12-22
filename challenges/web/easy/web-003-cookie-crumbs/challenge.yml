@@ -1,0 +1,62 @@
+id: WEB-003
+name: "Cookie Crumbs"
+slug: web-003-cookie-crumbs
+category: web
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah portal menyimpan preferensi pengguna di cookie. Salah satu cookie berisi
+  nilai heksadesimal yang tampak seperti data internal. Analisis header Set-Cookie
+  pada artefak untuk menemukan dan mendekode nilai tersebut.
+
+scenario: |
+  Kamu mendapatkan salinan pertukaran HTTP antara browser dan portal akun. Portal
+  mengirim beberapa cookie. Salah satunya bukan sekadar preferensi tampilan,
+  melainkan data sensitif yang disandikan dengan cara sederhana.
+
+objectives:
+  - Identifikasi cookie yang dikirim server melalui header Set-Cookie.
+  - Bedakan cookie biasa dan cookie yang memuat data sensitif.
+  - Decode nilai heksadesimal untuk memperoleh flag.
+
+topics:
+  - Cookie analysis
+  - HTTP response headers
+  - Hexadecimal decoding
+tools:
+  - Python
+  - Text editor
+  - Browser developer tools
+learning_objectives:
+  - Membaca atribut cookie seperti Path dan HttpOnly.
+  - Mengenali data heksadesimal dan mendekodenya.
+  - Memahami bahwa cookie tersimpan di sisi klien dan dapat dibaca atau diubah pengguna.
+tags:
+  - cookie
+  - hex
+  - headers
+
+hints:
+  - id: h1
+    text: "Setiap cookie dikirim pada baris Set-Cookie yang berbeda. Periksa nilai setiap cookie."
+  - id: h2
+    text: "Cookie lab_note berisi string panjang yang hanya terdiri atas karakter 0-9 dan a-f."
+  - id: h3
+    text: "Setiap dua karakter heksadesimal mewakili satu byte. Gunakan bytes.fromhex() di Python."
+
+flag: "LKS{cookies_are_client_side_data}"
+
+files:
+  - path: public/set_cookie_capture.txt
+    name: set_cookie_capture.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

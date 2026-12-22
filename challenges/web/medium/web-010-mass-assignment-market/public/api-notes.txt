@@ -1,0 +1,30 @@
+MASS ASSIGNMENT MARKET — API NOTES
+==================================
+
+Base URL: http://127.0.0.1:18110
+
+Demo account
+------------
+username: guest
+password: guestpass
+
+Endpoints
+---------
+POST /api/login
+  Content-Type: application/json
+  Body: {"username":"guest","password":"guestpass"}
+  Response: {"token":"<bearer-token>","user":{...}}
+
+GET /api/profile
+  Header: Authorization: Bearer <token>
+  Response: profil pengguna yang sedang login.
+
+PUT /api/profile
+  Header: Authorization: Bearer <token>
+  Content-Type: application/json
+  Body: field yang boleh diperbarui: display_name, note
+  Catatan: role adalah field yang dikelola server dan tidak tercantum di dokumentasi publik.
+
+GET /api/admin/export
+  Header: Authorization: Bearer <token>
+  Hanya untuk role admin. Mengembalikan laporan anggota beserta flag.

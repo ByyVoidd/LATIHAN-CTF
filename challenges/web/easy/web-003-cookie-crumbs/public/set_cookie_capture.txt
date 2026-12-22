@@ -1,0 +1,22 @@
+GET /account HTTP/1.1
+Host: portal.lab.local
+User-Agent: LabBrowser/1.0
+Accept: text/html
+
+HTTP/1.1 200 OK
+Date: Tue, 01 Dec 2026 10:02:11 GMT
+Server: Portal/3.2
+Content-Type: text/html; charset=utf-8
+Set-Cookie: lab_theme=dark; Path=/
+Set-Cookie: lab_note=4c4b537b636f6f6b6965735f6172655f636c69656e745f736964655f646174617d; HttpOnly; Path=/
+Set-Cookie: lab_session=guest; Path=/; SameSite=Lax
+Content-Length: 168
+Connection: close
+
+<!doctype html>
+<html lang="id">
+  <body>
+    <h1>Portal Akun</h1>
+    <p>Preferensi tampilan dan catatan akun tersimpan di browser.</p>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+id: WEB-008
+name: "Invoice Neighbour"
+slug: web-008-invoice-neighbour
+category: web
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Portal faktur latihan menampilkan daftar faktur milik pengguna yang sedang login.
+  Setiap faktur diakses melalui parameter `id` pada `/invoice?id=...`. Aplikasi
+  memeriksa apakah pengguna sudah login, tetapi belum tentu memeriksa apakah
+  faktur itu memang miliknya. Uji kontrol akses pada objek tersebut.
+
+scenario: |
+  Kamu memiliki akun tamu untuk portal faktur internal. Di daftar, hanya ada satu
+  faktur untuk akunmu, dengan ID 1001. Rekanmu menyebut bahwa pelanggan lain
+  memakai ID berdekatan. Selidiki apakah server membatasi akses ke faktur milik
+  pengguna lain.
+
+objectives:
+  - Login dengan akun demo dan lihat faktur milikmu.
+  - Pahami pola URL dan penomoran objek faktur.
+  - Uji akses ke objek faktur lain tanpa otorisasi yang sesuai.
+  - Temukan catatan internal yang memuat flag.
+
+topics:
+  - IDOR
+  - Broken access control
+  - Authorization testing
+tools:
+  - Browser
+  - curl
+  - Python
+learning_objectives:
+  - Mengenali pola URL dengan identifier objek berurutan.
+  - Membedakan autentikasi dan otorisasi tingkat objek.
+  - Menguji akses horizontal antar pengguna.
+tags:
+  - idor
+  - access-control
+  - authorization
+
+hints:
+  - id: h1
+    text: "Login sebagai guest / guestpass, lalu buka faktur yang ada di daftar. Perhatikan parameter id."
+  - id: h2
+    text: "Coba ubah nilai id menjadi angka lain di sekitar 1001, misalnya 1002."
+  - id: h3
+    text: "Faktur milik pelanggan lain memuat catatan internal yang tidak seharusnya terlihat oleh akun guest."
+
+flag: "LKS{object_ids_need_authorization_checks}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18108
+  compose: lab/compose.yml

@@ -1,0 +1,66 @@
+id: WEB-013
+name: "Debug Door Left Open"
+slug: web-013-debug-door-left-open
+category: web
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Sebuah portal status staging masih membawa konfigurasi debug dari pengembangan.
+  Beberapa direktori dan endpoint tidak ditautkan dari halaman utama, tetapi
+  meninggalkan jejak di file robots dan backup konfigurasi. Telusuri kebocoran
+  informasi tersebut, pahami syarat akses endpoint debug, lalu gunakan token
+  internal untuk membuka ekspor dukungan yang berisi flag.
+
+scenario: |
+  Kamu menguji portal status layanan internal. Halaman utama tampak biasa dan
+  hanya menautkan status serta robots.txt. File robots melarang beberapa path.
+  Di dalam direktori terlarang terdapat backup konfigurasi yang menjelaskan
+  endpoint debug, header yang dibutuhkan, dan endpoint ekspor. Ikuti rantainya
+  untuk melewati pemeriksaan yang longgar.
+
+objectives:
+  - Temukan path tersembunyi dari robots.txt dan direktori internal.
+  - Analisis config.backup untuk memahami kontrol akses endpoint debug dan export.
+  - Pelajari bagaimana server memercayai header X-Forwarded-For.
+  - Ambil token dukungan dari /debug lalu gunakan bersama header yang tepat di /internal/support/export.
+
+topics:
+  - Server-side security misconfiguration
+  - Information disclosure
+  - Trusted proxy header spoofing
+tools:
+  - curl
+  - Browser
+  - Python
+learning_objectives:
+  - Mengenali kebocoran informasi melalui robots.txt, backup config, dan endpoint debug.
+  - Memahami bahaya mempercayai X-Forwarded-For dari klien langsung.
+  - Menilai pentingnya menghapus endpoint debug dan artefak konfigurasi sebelum deployment.
+tags:
+  - misconfiguration
+  - information-disclosure
+  - headers
+
+hints:
+  - id: h1
+    text: "Baca /robots.txt dan kunjungi direktori /internal/ yang dilarang."
+  - id: h2
+    text: "config.backup menyebut endpoint /debug, header X-Forwarded-For dari 127.0.0.1, dan header X-Support-Token untuk export."
+  - id: h3
+    text: "Panggil /debug dengan header X-Forwarded-For: 127.0.0.1 untuk mendapat support_token, lalu kirim token itu sebagai X-Support-Token ke /internal/support/export dengan header X-Forwarded-For yang sama."
+
+flag: "LKS{misconfiguration_is_an_entry_point}"
+
+files: []
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18113
+  compose: lab/compose.yml

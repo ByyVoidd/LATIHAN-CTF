@@ -1,0 +1,62 @@
+id: WEB-004
+name: "The Backup That Stayed"
+slug: web-004-backup-that-stayed
+category: web
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah arsip backup situs tertinggal di server staging. Di dalamnya terdapat
+  robots.txt, catatan deployment, dan file lingkungan yang seharusnya sudah dihapus.
+  Periksa isi arsip dan kumpulkan bagian flag yang terekspos.
+
+scenario: |
+  Kamu menemukan arsip `site_backup.zip` saat melakukan tinjauan keamanan. Tim
+  mengira arsip itu sudah bersih. Periksa seluruh isi arsip, termasuk file tersembunyi,
+  dan temukan flag yang tertinggal di dalamnya.
+
+objectives:
+  - Periksa daftar file di dalam arsip, termasuk file tersembunyi.
+  - Ikuti petunjuk dari robots.txt dan catatan deployment.
+  - Gabungkan bagian flag yang ditemukan di file lingkungan backup.
+
+topics:
+  - Information disclosure
+  - Backup file exposure
+  - Archive investigation
+tools:
+  - unzip
+  - Python
+  - text editor
+learning_objectives:
+  - Memeriksa arsip tanpa langsung mengekstrak ke lokasi sembarangan.
+  - Mengenali file backup dan file tersembunyi yang tidak boleh terekspos.
+  - Menggabungkan potongan data dari artefak yang berbeda.
+tags:
+  - backup
+  - information-disclosure
+  - zip
+
+hints:
+  - id: h1
+    text: "Daftar isi arsip dapat dilihat dengan unzip -l. File berawalan titik tetap muncul di daftar tersebut."
+  - id: h2
+    text: "robots.txt menunjuk ke folder backup. Di dalamnya ada README deployment dan file .env.bak."
+  - id: h3
+    text: "File .env.bak memiliki tiga variabel FLAG_PART_A, FLAG_PART_B, dan FLAG_PART_C. Gabungkan nilainya sesuai urutan abjad."
+
+flag: "LKS{backup_files_are_not_secrets}"
+
+files:
+  - path: public/site_backup.zip
+    name: site_backup.zip
+    content_type: application/zip
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

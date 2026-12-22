@@ -1,0 +1,61 @@
+id: WEB-002
+name: "Header Trio"
+slug: web-002-header-trio
+category: web
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah proxy diagnostik menyisipkan tiga header kustom ke setiap respons. Nilai
+  ketiga header tersebut membentuk flag sesuai pola yang dijelaskan di body respons.
+  Jangan hanya membaca body; periksa seluruh header.
+
+scenario: |
+  Tim operasi menerima respons aneh dari layanan diagnostik. Body respons hanya
+  berisi ringkasan, tetapi ada tiga header `X-Diag-*` yang dikirim oleh proxy.
+  Tentukan bagaimana ketiga nilai tersebut disusun menjadi flag.
+
+objectives:
+  - Temukan header kustom pada respons HTTP.
+  - Pahami pola penyusunan flag yang diberikan di body.
+  - Susun flag dari nilai header yang tepat.
+
+topics:
+  - HTTP headers
+  - HTTP response analysis
+tools:
+  - Text editor
+  - curl
+  - Python
+learning_objectives:
+  - Membedakan header standar dan header kustom pada respons HTTP.
+  - Membaca nilai header dan menggabungkannya sesuai aturan aplikasi.
+  - Menyadari bahwa metadata respons dapat membocorkan informasi.
+tags:
+  - http
+  - headers
+  - proxy
+
+hints:
+  - id: h1
+    text: "Header kustom berada di blok header, sebelum baris kosong pertama."
+  - id: h2
+    text: "Ada tiga header dengan awalan X-Diag-. Perhatikan nama masing-masing."
+  - id: h3
+    text: "Body memberi pola LKS{method_service_region}. Ganti setiap kata dengan nilai header yang sesuai."
+
+flag: "LKS{headers_tell_the_story}"
+
+files:
+  - path: public/proxy_headers.txt
+    name: proxy_headers.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none
