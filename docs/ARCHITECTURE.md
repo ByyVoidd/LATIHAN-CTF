@@ -2,7 +2,7 @@
 
 Dokumen ini adalah hasil **Phase 1 — Architecture**. Isinya menjelaskan kebutuhan, pilihan teknologi, struktur proyek, model data, kontrak API, format challenge, model keamanan, dan rencana implementasi.
 
-Status: **disetujui**. Phase 1 selesai dan Phase 2 (core platform) sudah diimplementasikan dengan fixture pengujian. Katalog 90 challenge final dikerjakan pada Phase 3.
+Status: **disetujui**. Phase 1 selesai, Phase 2 (core platform) sudah diimplementasikan, dan Phase 3A (Web Exploitation, 15 challenge) selesai dan teruji. Kategori lain dan katalog 90 challenge final dikerjakan pada tahap Phase 3 berikutnya.
 
 ---
 
@@ -101,17 +101,19 @@ CTF-lab2027/
 │   ├── labs/                 # template dan status lab
 │   └── compose.platform.yml
 ├── scripts/
+│   ├── migrate.py
 │   ├── validate_challenges.py
-│   ├── build_challenges.py
-│   ├── verify_challenges.py
 │   ├── seed_db.py
-│   └── lab_manager.py
+│   ├── verify_challenges.py
+│   ├── lab_manager.py
+│   └── xss_bot.mjs
 ├── tests/
 │   ├── integration/
 │   ├── security/
 │   └── e2e/
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── WEB_EXPLOITATION.md
 │   ├── CHALLENGE_AUTHORING.md
 │   ├── SECURITY.md
 │   └── TESTING.md
@@ -209,6 +211,8 @@ Database + API          ── frontend hanya melihat metadata yang diizinkan
 ```
 
 `seed_db.py` bersifat idempoten. Seed ulang memperbarui metadata challenge tanpa menghapus `solves`, `attempts`, `hint_unlocks`, atau akun pengguna. Perubahan ID challenge harus dihindari setelah dipakai.
+
+Seed parsial kategori didukung dengan `seed_db.py --category web` (dan `validate_challenges.py --category web`). Validasi distribusi dan penonaktifan challenge yang hilang dibatasi ke kategori yang dipilih, sehingga kategori yang belum dibuat tidak diperlukan dan challenge kategori lain tidak tersentuh. ID challenge Web yang hilang dari katalog Web (misalnya fixture `WEB-900`) akan dinonaktifkan.
 
 ---
 
@@ -585,8 +589,8 @@ Aturan wajib:
 Quality gate otomatis dijalankan oleh:
 
 - `scripts/validate_challenges.py` — schema, unique ID/slug/flag, distribusi, aset, path aman, larangan kebocoran di metadata, file publik, writeup, dan verifier.
-- `scripts/verify_challenges.py` — menjalankan `verify.py` di direktori kerja terisolasi dan mencocokkan flag yang dicetak dengan `challenge.yml`.
-- tests backend — memastikan flag tersimpan sebagai HMAC dan tidak muncul di API publik.
+- `scripts/verify_challenges.py` — memeriksa jumlah, ID/flag unik, distribusi, metadata, artefak, writeup 9 heading, verifier, seeding database sementara + HMAC, lalu menjalankan `verify.py` dan mencocokkan baris terakhir output dengan flag di `challenge.yml`. Dengan `--with-labs`, script menjalankan lab yang belum aktif lewat `lab_manager.py` dan menghentikan hanya lab yang dijalankannya.
+- tests backend — memastikan flag tersimpan sebagai HMAC dan tidak muncul di API publik, serta menguji loader lab, seed parsial Web, dan idempotensi seed.
 
 Pemeriksaan manual tetap dilakukan untuk:
 
@@ -633,18 +637,14 @@ Semua data OSINT memakai identitas, akun, domain, dan artefak fiktif. Tidak ada 
 ### 9.2 Lab challenge
 
 - Backend web **tidak memiliki akses ke Docker socket**.
-- Lab dijalankan oleh script lokal `scripts/lab_manager.py` memakai Docker CLI/Compose dengan profil terpisah.
-- Setiap layanan lab:
-  - berada di jaringan Docker internal `lks-lab-internal`;
-  - hanya mem-publish port ke `127.0.0.1` dengan port tetap yang terdaftar di metadata lab;
-  - memakai container non-root bila memungkinkan;
-  - `read_only: true` dengan tmpfs untuk direktori tulis yang diperlukan;
-  - `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`;
-  - batas `mem_limit`, `cpus`, dan `pids_limit`;
-  - tidak me-mount root filesystem host, Docker socket, atau folder challenge lain;
-  - tidak memiliki akses jaringan keluar kecuali benar-benar dibutuhkan challenge dan diizinkan eksplisit.
-- Flag untuk layanan lab dimasukkan saat runtime ke tmpfs/secret container, bukan ditulis ke image atau folder publik.
-- Lab dimatikan dengan `lab_manager.py down`. Status dan port target ditampilkan dari metadata challenge, bukan dari pemindaian jaringan bebas.
+- Lab dijalankan oleh script lokal `scripts/lab_manager.py` memakai Docker CLI/Compose dengan profil terpisah (`start`, `stop`, `status`, `logs`, `check`).
+- Setiap layanan lab memakai dua container:
+  - `lab` (layanan rentan): hanya berada di jaringan Docker internal `lks-<slug>-internal` (`internal: true`); tanpa port yang di-publish ke host; tanpa akses internet; berjalan non-root; `read_only: true` dengan tmpfs; `cap_drop: [ALL]`; `security_opt: [no-new-privileges:true]`; batas 96 MB memori, 64 PID, 0,50 CPU; tidak me-mount host filesystem, Docker socket, atau folder challenge lain.
+  - `edge` (proxy TCP tipis tanpa flag): terhubung ke jaringan internal dan jaringan edge; hanya mem-publish `127.0.0.1:<port>:8080` ke loopback; meneruskan koneksi ke `lab:8080`; batas 48 MB memori, 64 PID, 0,25 CPU; `read_only: true`; tanpa environment flag.
+- Pemisahan `edge` diperlukan karena Docker Desktop tidak meneruskan port yang di-publish dari jaringan `internal: true`. Container rentan tetap tanpa internet; proxy hanya meneruskan ke `lab:8080`, bukan proxy internet umum, dan tidak memegang flag.
+- Flag untuk layanan lab dimasukkan saat runtime lewat environment `LAB_FLAG` dari `lab_manager.py`, bukan ditulis ke image atau folder publik.
+- Lab dimatikan dengan `lab_manager.py stop`. Status, health, dan port target ditampilkan dari metadata challenge, bukan dari pemindaian jaringan bebas.
+- WEB-014 memakai admin bot host `scripts/xss_bot.mjs` dengan profil Chrome headless baru, hanya menerima origin loopback target, memblokir request ke luar origin challenge, memberi cookie admin dummy khusus origin challenge, dan tidak membaca profil atau environment host.
 - Jika Docker tidak tersedia, challenge non-lab tetap dapat dikerjakan; challenge bertipe service ditandai tidak aktif untuk peserta.
 
 Batasan jujur: pemilik mesin yang memiliki akses Docker tetap berada di luar model ancaman karena ia mengendalikan host. Isolasi ditujukan untuk mencegah challenge memberi akses host atau saling mengakses data challenge lain, bukan untuk melindungi host dari administratornya sendiri.
@@ -683,7 +683,8 @@ Batasan jujur: pemilik mesin yang memiliki akses Docker tetap berada di luar mod
 - Verifier per challenge untuk membuktikan flag dapat diperoleh.
 - Pemeriksaan duplikasi: ID, slug, nama, checksum artefak, dan kemiripan deskripsi.
 - Uji manual bergilir untuk challenge Hard dan Expert, dengan checklist yang dicatat di `docs/TESTING.md`.
-- Untuk challenge lab: verifier dijalankan terhadap lab yang aktif, lalu lab diuji tidak dapat mengakses filesystem host atau challenge lain.
+- Untuk challenge lab: verifier dijalankan terhadap lab yang aktif, lalu lab diuji tidak dapat mengakses filesystem host, Docker socket, internet, atau challenge lain. Pemeriksaan Phase 3A mencakup batas resource, jaringan internal, loopback-only, read-only, non-root, dan tidak adanya mount host.
+- `scripts/verify_challenges.py --with-labs` menjalankan verifikasi lengkap 15 challenge Web dan menghentikan lab yang dijalankannya.
 
 ### 10.4 Acceptance criteria akhir
 
@@ -730,7 +731,7 @@ Status Phase 2: selesai. Backend, migrasi, seed, skrip validasi, frontend, tes b
 
 Dikerjakan bertahap per kategori agar kualitas terjaga:
 
-1. **3A Web Exploitation** — 15 challenge, 5 dengan layanan lab.
+1. **3A Web Exploitation** — 15 challenge, 5 statis dan 10 dengan layanan lab (selesai).
 2. **3B Cryptography** — 15 challenge dan verifier.
 3. **3C Digital Forensics** — 15 challenge dengan artefak nyata.
 4. **3D Reverse Engineering** — 15 challenge dengan binary/source dan verifier.
@@ -739,11 +740,13 @@ Dikerjakan bertahap per kategori agar kualitas terjaga:
 
 Setiap batch selesai hanya jika validator, verifier, dan pemeriksaan duplikasi lulus. Writeup dan learning objectives ditulis bersama challenge, bukan ditunda.
 
+Status Phase 3A: selesai. Lima belas challenge Web (WEB-001 sampai WEB-015) sudah di-seed ke database demo, seluruh validator dan verifier lulus, lab Docker terisolasi berjalan di loopback, serta backend, frontend, build produksi, E2E, dan seed parsial Web sudah diuji. Detail ada di `docs/WEB_EXPLOITATION.md`.
+
 ### Phase 4 — Integration
 
 - Seed seluruh 90 challenge ke database.
 - Hubungkan UI ke seluruh data nyata: filter, pencarian, file, hint, review, scoreboard, aktivitas.
-- Daftarkan target lab dan uji `lab_manager.py`.
+- Perluas `lab_manager.py` untuk target lab kategori lain; sepuluh lab Web sudah terdaftar dan teruji.
 - Uji alur peserta lengkap.
 
 ### Phase 5 — Quality assurance dan dokumentasi
