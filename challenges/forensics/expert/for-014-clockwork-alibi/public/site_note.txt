@@ -1,0 +1,19 @@
+INVESTIGATION NOTE
+Case      : IR-2027-1104
+Subject   : user fajar
+Sources   : auth.log, events_export.xml, History
+
+Three clock sources describe one session. Normalize everything to UTC:
+- auth.log uses host local time, WIB (UTC+7), no year in the lines.
+  The year is 2026.
+- events_export.xml SystemTime values are already UTC (Z).
+- History uses Chrome/WebKit time: microseconds since 1601-01-01 UTC.
+
+Find three events for fajar:
+1. successful SSH login in auth.log (same user, 2026-11-04 local)
+2. visit to the Vault export page in History
+3. the 7z.exe archive process in events_export.xml
+
+Flag format:
+LKS{<login-UTC>_<visit-UTC>_<process-UTC>_<user>}
+Use YYYYMMDDTHHMMSSZ for each UTC timestamp.

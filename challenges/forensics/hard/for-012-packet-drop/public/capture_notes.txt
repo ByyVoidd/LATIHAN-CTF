@@ -1,0 +1,15 @@
+PCAP HANDOVER
+Sensor    : DMZ mirror, interface eth1
+Evidence  : capture.pcap
+Window    : 14 September 2026, 09:00 UTC
+Client    : inventory workstation 10.10.4.21
+
+An inventory agent contacted an unexpected domain. One TCP stream
+contains a multipart HTTP upload with a file and a base64 form field
+named "note". The capture tool dropped some TCP segments out of
+order, so reassemble each direction by sequence number.
+
+Flag format:
+LKS{<file-stem>_<decoded-note>}
+- <file-stem>: uploaded file name without extension, lowercase
+- <decoded-note>: base64-decoded value of the "note" field

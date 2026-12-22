@@ -1,0 +1,21 @@
+BROWSER PROFILE NOTE
+Profile   : Rina (workstation WS-FIN-07)
+Evidence  : History (SQLite, Chrome history schema)
+Window    : 21 September 2026
+
+The workstation downloaded a script shortly after a web search.
+Find the download whose target file is a PowerShell script.
+
+Correlate these tables:
+- downloads          : target_path, start_time, tab_url, state
+- keyword_search_terms : term, url_id (join urls.id)
+- urls               : url, last_visit_time
+
+Take the most recent search visit at or before the download start.
+Chrome timestamps are microseconds since 1601-01-01 UTC.
+
+Flag format:
+LKS{<search-term>_<download-host>_<download-start-UTC>}
+- <search-term>: lowercase, spaces replaced by underscores
+- <download-host>: host name from the download tab_url
+- <download-start-UTC>: YYYYMMDDTHHMMSSZ

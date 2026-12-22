@@ -1,0 +1,14 @@
+REQUEST NOTE
+Case      : IR-2027-0214
+Evidence  : incident_report.docx
+
+The report body says it was prepared by "Blue Team" and issued on
+2 September 2026. The metadata in the document properties tells a
+different story.
+
+Open the document as a ZIP container and inspect:
+- docProps/core.xml        (creator, created, lastModifiedBy)
+- docProps/custom.xml      (SourceTicket)
+
+Flag format:
+LKS{<creator>_<created UTC date as YYYYMMDD>_<SourceTicket>}

@@ -1,0 +1,17 @@
+LINUX TRIAGE NOTE
+Host      : srv-app02
+Evidence  : auth.log, syslog
+Window    : 18 July 2026, 00:00-00:15 (host local time)
+
+A service account was created after an unusual login. One external
+address produced many failed SSH passwords and then succeeded.
+That session used sudo to create a new local account.
+
+Follow the chain:
+1. Find the external IP with at least 5 failed passwords that later
+   has a successful SSH login.
+2. Take the user from that successful login.
+3. Find the new local account created after that login in syslog.
+
+Flag format:
+LKS{<attacker-ip>_<compromised-user>_<created-account>}

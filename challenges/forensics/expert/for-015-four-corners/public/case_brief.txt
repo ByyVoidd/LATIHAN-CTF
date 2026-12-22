@@ -1,0 +1,17 @@
+MULTI-SOURCE CASE BRIEF
+Case      : IR-5521
+Workstation: ws-ops-03 (user analyst)
+Sources   : auth.log, capture.pcap, report.docx, History
+
+Four pieces of evidence describe one intrusion chain:
+1. Initial access IP: external address with at least 5 failed SSH
+   passwords that then has a successful login in auth.log.
+2. Downloaded tool: HTTP GET in capture.pcap whose X-Case-Ref header
+   equals IR-5521. Use the file name without its extension, lowercase.
+3. Document handler: the account that last modified report.docx
+   (metadata, not the visible "Blue Team" line). Check CaseRef=IR-5521.
+4. Upload token: token value from the upload session URL in History
+   for upload.nusantaracloud.example (strip the exfil- prefix).
+
+Flag format:
+LKS{<ip>_<tool>_<handler>_<token>}

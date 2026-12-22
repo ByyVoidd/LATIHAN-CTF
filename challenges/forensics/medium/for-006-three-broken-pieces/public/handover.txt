@@ -1,0 +1,9 @@
+HANDOVER NOTE
+Case       : IR-2027-0207
+Evidence   : backup.zip.001, backup.zip.002, backup.zip.003
+
+The archive was moved off-site over a link that limits each transfer
+to one part. The three parts are raw byte ranges of one ZIP archive.
+
+Reassemble the parts in numeric order, open the archive, and follow
+the instruction file inside to calculate the flag.

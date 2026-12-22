@@ -1,0 +1,13 @@
+CONFIG BUNDLE TRIAGE
+Case      : IR-2027-0133
+Evidence  : bundle/ and manifest.sha256
+
+The manifest was signed before the bundle was copied from the server.
+Exactly one file in bundle/ no longer matches its recorded SHA-256.
+
+Recompute every SHA-256 hash and find the mismatching file. Use the
+file name without its .conf extension and the first 8 hex characters
+of the hash recorded in the manifest (the expected hash, not the new one).
+
+Flag format:
+LKS{<file-stem>_<expected-hash-first-8>}

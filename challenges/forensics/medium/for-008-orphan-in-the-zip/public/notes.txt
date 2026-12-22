@@ -1,0 +1,14 @@
+EVIDENCE NOTE
+Case      : IR-2027-0221
+Evidence  : evidence_bundle.zip
+
+The archive lists only two files, but the handover form says the
+bundle held three. One entry was removed from the central directory
+before the ZIP was handed over. The local file header still exists
+in the raw bytes.
+
+Recover the deleted entry and read its key=value lines.
+
+Flag format:
+LKS{<operator>_<token_a>_<token_b>}
+Use lowercase for every part.

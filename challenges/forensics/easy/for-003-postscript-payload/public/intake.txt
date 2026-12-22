@@ -1,0 +1,13 @@
+INTAKE NOTE
+Case      : IR-2027-0126
+Exhibit   : handbook.png
+
+The handbook image opens normally, but its size is too large for the
+visible pixels. A second file was appended after the image end marker.
+
+Carve the appended data and open the archive inside it. The archive
+audit log contains two key=value fields: job and lot.
+
+Flag format:
+LKS{<job>_<lot>}
+Use lowercase for both values.

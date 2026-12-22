@@ -1,0 +1,17 @@
+EVIDENCE PHOTO BRIEF
+Case      : IR-2027-0121
+Exhibit   : checkpoint_photo.jpg
+Collected : gate B, 14 August 2026, night shift
+
+The file name and the operating system timestamps are not reliable.
+The camera wrote its own metadata inside the JPEG.
+
+Extract the EXIF metadata and locate:
+- the camera model string
+- the original capture timestamp (not the file date)
+- the software string
+
+Build the flag exactly as:
+LKS{<model>_<capture date as YYYYMMDD>_<software with spaces removed>}
+Keep normal letter case. The camera clock is UTC+7, but use the
+timestamp value as recorded; do not shift the date for this flag.

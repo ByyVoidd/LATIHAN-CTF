@@ -1,0 +1,16 @@
+NETWORK CASE NOTE
+Sensor    : DNS and HTTP tap on VLAN 20
+Evidence  : dns_http.pcap
+Window    : 8 October 2026, 21:15 UTC
+Host      : 10.20.8.15
+
+A host resolved and contacted sync-update.example. Two DNS query names
+under telemetry.sync-update.example start with a hex label and then a
+p1 or p2 label. Decode both hex labels and order them by p1 then p2.
+
+Find the HTTP request to sync-update.example and read its X-Beacon
+header. Also find the IPv4 answer for the base domain sync-update.example.
+
+Flag format:
+LKS{<part1>_<part2>_<ip>_<beacon>}
+Use lowercase for the decoded words and the beacon value.

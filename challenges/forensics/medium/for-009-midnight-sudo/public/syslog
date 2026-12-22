@@ -1,0 +1,11 @@
+Jul 18 00:00:44 srv-app02 systemd[1]: Started Daily apt download activities.
+Jul 18 00:00:58 srv-app02 CRON[1377]: (root) CMD (/usr/local/bin/rotate-logs.sh)
+Jul 18 00:05:10 srv-app02 sudo: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Jul 18 00:05:44 srv-app02 systemd-logind[701]: New session 41 of user deploy.
+Jul 18 00:06:10 srv-app02 sudo: deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash svc-backup
+Jul 18 00:06:12 srv-app02 useradd[2411]: new user: name=svc-backup, UID=1003, GID=1003, home=/home/svc-backup, shell=/bin/bash, from=/dev/pts/1
+Jul 18 00:06:13 srv-app02 passwd[2414]: pam_unix(passwd:chauthtok): password changed for svc-backup
+Jul 18 00:07:02 srv-app02 sudo: deploy : TTY=pts/1 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/cp /etc/shadow /tmp/.cache
+Jul 18 00:09:20 srv-app02 sudo: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash monitor
+Jul 18 00:09:23 srv-app02 useradd[2510]: new user: name=monitor, UID=1004, GID=1004, home=/home/monitor, shell=/bin/bash, from=/dev/pts/0
+Jul 18 00:12:05 srv-app02 systemd-logind[701]: Removed session 41.

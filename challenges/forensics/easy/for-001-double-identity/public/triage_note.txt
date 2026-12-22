@@ -1,0 +1,13 @@
+TRIAGE NOTE - INTAKE DESK
+Case      : IR-2027-0114
+Evidence  : field_sample.jpg
+Source    : memory card from aerial survey unit
+
+The intake script renamed this file with a .jpg extension, but the
+viewer refused to open it as a JPEG. Do not trust the extension.
+
+1. Identify the real container format from the file signature.
+2. Read the text chunks stored inside the container.
+3. Build the flag exactly as:
+   LKS{<format>_<asset>_<custodian>}
+   Use lowercase letters for all three parts.
