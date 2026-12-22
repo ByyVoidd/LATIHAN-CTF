@@ -1,0 +1,73 @@
+id: FOR-013
+name: "Whisper in the Query"
+slug: for-013-whisper-in-the-query
+category: forensics
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Sebuah host di VLAN 20 melakukan query DNS yang tampak acak lalu mengirim
+  HTTP check-in. Dua nama query di bawah telemetry.sync-update.example
+  berisi label hex dan penanda p1/p2. Decode kedua label, temukan jawaban
+  IPv4 domain dasar, dan baca header X-Beacon dari request HTTP.
+
+scenario: |
+  Pada 8 Oktober 2026 pukul 21:15 UTC, host 10.20.8.15 berkomunikasi dengan
+  sync-update.example. Case note menjelaskan ada dua query DNS dengan label
+  hex diikuti p1 atau p2, yang urutannya harus disusun p1 lalu p2. Request
+  HTTP ke domain tersebut membawa header X-Beacon, dan jawaban DNS domain
+  dasar menyimpan alamat IPv4.
+
+objectives:
+  - Parse DNS query dan decode label hex untuk mendapatkan dua bagian teks.
+  - Urutkan bagian berdasarkan label p1 dan p2, lalu ambil jawaban IPv4 domain dasar.
+  - Temukan request HTTP ke domain tersebut dan baca header X-Beacon.
+
+topics:
+  - DNS analysis
+  - HTTP header analysis
+  - PCAP parsing
+  - Data exfiltration
+
+tools:
+  - Wireshark
+  - tshark
+  - Python
+
+learning_objectives:
+  - Membaca QNAME dan resource record A dari paket DNS.
+  - Mengenali teknik eksfiltrasi data melalui label DNS.
+  - Menggabungkan bukti DNS dan HTTP untuk merekonstruksi komunikasi C2.
+
+tags:
+  - pcap
+  - dns
+  - http
+  - exfiltration
+
+hints:
+  - id: h1
+    text: "Parse paket UDP port 53 dan ambil QNAME dari pertanyaan DNS. Label paling kiri sebelum p1/p2 adalah hex; ubah pasangan hex menjadi karakter ASCII."
+  - id: h2
+    text: "Urutan kemunculan query di capture bukan urutan flag: susun hasil decode berdasarkan label p1 lalu p2."
+  - id: h3
+    text: "Ambil IPv4 dari answer DNS untuk qname tepat sync-update.example (bukan subdomain), dan cari request HTTP dengan Host tersebut lalu baca X-Beacon."
+
+flag: "LKS{hidden_beacon_198.51.100.64_7c1d}"
+
+files:
+  - path: public/dns_http.pcap
+    name: dns_http.pcap
+    content_type: application/vnd.tcpdump.pcap
+  - path: public/case_note.txt
+    name: case_note.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

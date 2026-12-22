@@ -1,0 +1,86 @@
+id: FOR-015
+name: "Four Corners"
+slug: for-015-four-corners
+category: forensics
+difficulty: expert
+author: "Tim Lab LKS CTF"
+version: 1
+points: 1000
+
+description: |
+  Empat artefak dari satu kasus intrusi harus dikorelasikan: auth.log untuk
+  IP akses awal, capture.pcap untuk tool yang diunduh, report.docx untuk
+  handler dokumen, dan History untuk token upload. Setiap artefak memuat
+  decoy, sehingga hanya bukti yang cocok dengan referensi kasus IR-5521 yang
+  valid.
+
+scenario: |
+  Case brief IR-5521 menjelaskan workstation ws-ops-03 dan user analyst.
+  Analis harus menentukan IP eksternal dengan minimal lima kegagalan SSH
+  yang lalu berhasil login, GET HTTP dengan header X-Case-Ref bernilai
+  IR-5521, akun lastModifiedBy pada report.docx dengan CaseRef=IR-5521, dan
+  token upload dari URL upload.nusantaracloud.example di History setelah
+  menghapus prefix exfil-.
+
+objectives:
+  - Temukan IP akses awal dari pola gagal lalu berhasil pada auth.log.
+  - Rekonstruksi TCP stream di capture.pcap dan temukan GET dengan X-Case-Ref IR-5521.
+  - Baca metadata report.docx yang cocok dengan CaseRef IR-5521 dan pulihkan token upload dari History.
+  - Gabungkan keempat temuan menjadi satu flag.
+
+topics:
+  - Multi-source correlation
+  - PCAP analysis
+  - Document metadata
+  - Browser forensics
+
+tools:
+  - Python
+  - sqlite3
+  - Wireshark
+  - unzip
+
+learning_objectives:
+  - Menggabungkan bukti dari log, jaringan, dokumen, dan browser dalam satu investigasi.
+  - Menyaring decoy menggunakan referensi kasus yang konsisten.
+  - Memproduksi kesimpulan yang dapat diverifikasi dari rantai bukti.
+
+tags:
+  - correlation
+  - multi-source
+  - timeline
+  - case-reference
+
+hints:
+  - id: h1
+    text: "auth.log: hitung kegagalan per IP, lalu cari Accepted untuk IP yang sama. Satu IP punya enam kegagalan sebelum berhasil."
+  - id: h2
+    text: "capture.pcap: rekonstruksi TCP stream dan parse request GET; saring hanya yang X-Case-Ref-nya IR-5521, lalu ambil stem file dari path."
+  - id: h3
+    text: "report.docx: buka sebagai ZIP, cek CaseRef di docProps/custom.xml dan ambil lastModifiedBy dari docProps/core.xml. History: saring host upload.nusantaracloud.example dan ambil token setelah prefix exfil-."
+
+flag: "LKS{198.51.100.23_memdump_tool_r.hartono_7741}"
+
+files:
+  - path: public/auth.log
+    name: auth.log
+    content_type: text/plain
+  - path: public/capture.pcap
+    name: capture.pcap
+    content_type: application/vnd.tcpdump.pcap
+  - path: public/report.docx
+    name: report.docx
+    content_type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  - path: public/History
+    name: History
+    content_type: application/vnd.sqlite3
+  - path: public/case_brief.txt
+    name: case_brief.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

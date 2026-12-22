@@ -1,0 +1,74 @@
+id: FOR-010
+name: "Event 4624"
+slug: for-010-event-4624
+category: forensics
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Export Windows Security Event Log dari DC01 memuat rentetan kegagalan
+  logon, logon interaktif jarak jauh, dan pembuatan proses. Korelasikan
+  Event ID 4625, 4624, dan 4688 menggunakan Logon ID, decode perintah
+  PowerShell yang di-encode, dan abaikan encoded command decoy milik
+  administrator.
+
+scenario: |
+  Dalam jendela 3 Oktober 2026 pukul 01:00-03:10 UTC, sebuah alamat
+  eksternal dilaporkan melakukan password spray lalu berhasil logon
+  RemoteInteractive. README export menjelaskan bahwa proses yang dimulai di
+  bawah logon ID tersebut memakai -enc dengan Base64. Analis harus
+  menelusuri event secara berurutan dan mengekstrak marker dari script hasil
+  decode.
+
+objectives:
+  - Parse XML export event Security dan kelompokkan berdasarkan EventID serta waktu.
+  - Temukan alamat sumber dengan >=5 kegagalan (4625) yang lalu berhasil logon RemoteInteractive (4624, LogonType 10).
+  - Kaitkan TargetLogonId ke event 4688, decode argumen -enc, dan ekstrak marker.
+
+topics:
+  - Windows Event Log
+  - XML parsing
+  - PowerShell encoded command
+
+tools:
+  - Python
+  - grep
+  - base64
+
+learning_objectives:
+  - Membaca struktur XML export Windows Event Log.
+  - Mengkorelasikan logon ID antara event 4624 dan 4688.
+  - Mendecode perintah PowerShell dengan argumen -enc dan mengabaikan decoy.
+
+tags:
+  - windows
+  - event-log
+  - powershell
+  - correlation
+
+hints:
+  - id: h1
+    text: "Parse security_events.xml; setiap Event punya EventID, TimeCreated, dan Data Name/Value."
+  - id: h2
+    text: "Cari IP dengan minimal lima event 4625, lalu event 4624 LogonType 10 dari IP yang sama. Simpan TargetLogonId-nya."
+  - id: h3
+    text: "Temukan event 4688 yang SubjectLogonId-nya sama dengan TargetLogonId tadi, ambil argumen -enc, decode Base64, lalu ambil nilai setelah marker=. Decoy administrator memakai logon ID berbeda."
+
+flag: "LKS{198.51.100.77_svc_sql_covert_stage}"
+
+files:
+  - path: public/README.txt
+    name: README.txt
+    content_type: text/plain
+  - path: public/security_events.xml
+    name: security_events.xml
+    content_type: application/xml
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

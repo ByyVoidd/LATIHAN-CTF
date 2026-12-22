@@ -1,0 +1,71 @@
+id: FOR-001
+name: "Double Identity"
+slug: for-001-double-identity
+category: forensics
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah file bukti dari unit survei udara diberi ekstensi .jpg oleh skrip
+  intake, tetapi viewer menolak membukanya sebagai JPEG. Identifikasi format
+  kontainer sebenarnya dari signature file dan ekstrak metadata teks yang
+  tersimpan di dalamnya untuk menyusun flag.
+
+scenario: |
+  Tim intake menerima kartu memori berisi `field_sample.jpg`. Nama file dan
+  ekstensi tidak dapat dipercaya karena proses penyalinan mengganti nama
+  file. Triage note meminta analis menentukan format asli dari magic bytes,
+  membaca chunk teks internal, lalu menyusun flag dari nama format, nilai
+  `Asset`, dan `Custodian`.
+
+objectives:
+  - Tentukan format file sebenarnya dari magic bytes, bukan dari ekstensi.
+  - Ekstrak dan baca chunk tEXt di dalam kontainer PNG.
+  - Susun flag dari nama format, nilai Asset, dan Custodian dalam huruf kecil.
+
+topics:
+  - File signature
+  - PNG chunks
+  - Metadata analysis
+
+tools:
+  - Python
+  - file
+  - xxd
+
+learning_objectives:
+  - Mengenali magic bytes PNG dan membedakannya dari JPEG.
+  - Membaca struktur chunk PNG (panjang, tipe, data, dan CRC).
+  - Menyadari bahwa ekstensi file tidak dapat dijadikan bukti format.
+
+tags:
+  - file-signature
+  - png
+  - metadata
+
+hints:
+  - id: h1
+    text: "Empat byte pertama file bukan FF D8 FF (JPEG). Bandingkan dengan signature PNG: 89 50 4E 47 0D 0A 1A 0A."
+  - id: h2
+    text: "PNG tersusun atas chunk. Cari chunk bertipe tEXt; di dalamnya ada keyword, byte NUL, lalu nilai teks."
+  - id: h3
+    text: "Gunakan nilai chunk Asset dan Custodian apa adanya dalam huruf kecil, lalu susun LKS{png_<asset>_<custodian>}."
+
+flag: "LKS{png_drone-07_raka}"
+
+files:
+  - path: public/field_sample.jpg
+    name: field_sample.jpg
+    content_type: application/octet-stream
+  - path: public/triage_note.txt
+    name: triage_note.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

@@ -1,0 +1,73 @@
+id: FOR-012
+name: "Packet Drop"
+slug: for-012-packet-drop
+category: forensics
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Capture PCAP dari mirror DMZ menangkap workstation inventaris yang
+  menghubungi domain tak terduga. Salah satu TCP stream berisi upload HTTP
+  multipart dengan sebuah file dan field form "note" berisi Base64. Segmen
+  TCP terekam tidak berurutan sehingga stream harus direkonstruksi
+  berdasarkan sequence number.
+
+scenario: |
+  Pada 14 September 2026 pukul 09:00 UTC, klien 10.10.4.21 mengirim laporan
+  rutin dan mengambil logo, tetapi juga mengunggah data ke
+  drop.nusantaracloud.example. Capture notes meminta analis merekonstruksi
+  setiap arah TCP berdasarkan sequence number, menemukan multipart upload,
+  mengambil nama file tanpa ekstensi, dan mendecode field note.
+
+objectives:
+  - Parse PCAP dan kelompokkan segmen TCP per koneksi serta arah.
+  - Rekonstruksi stream berdasarkan sequence number meskipun urutan rekaman acak.
+  - Parse multipart upload untuk mengambil file stem dan nilai field note yang sudah di-Base64-decode.
+
+topics:
+  - PCAP analysis
+  - TCP stream reassembly
+  - HTTP multipart
+
+tools:
+  - Wireshark
+  - tshark
+  - Python
+
+learning_objectives:
+  - Memahami bahwa urutan paket di file capture tidak sama dengan urutan byte stream.
+  - Merekonstruksi TCP stream menggunakan sequence number.
+  - Mengekstrak file dan field dari body multipart/form-data.
+
+tags:
+  - pcap
+  - tcp
+  - http
+  - multipart
+
+hints:
+  - id: h1
+    text: "Jangan mengandalkan urutan paket di file PCAP. Kelompokkan segmen per koneksi dan arah, lalu urutkan berdasarkan sequence number sebelum menggabungkan payload."
+  - id: h2
+    text: "Cari stream yang dimulai dengan POST dan memiliki header Content-Type: multipart/form-data; boundary=... di dalamnya."
+  - id: h3
+    text: "Pisahkan body dengan boundary. Ambil filename dari part name='file' (tanpa ekstensi, lowercase) dan Base64-decode isi part name='note'."
+
+flag: "LKS{payroll_q3_vault-7741}"
+
+files:
+  - path: public/capture.pcap
+    name: capture.pcap
+    content_type: application/vnd.tcpdump.pcap
+  - path: public/capture_notes.txt
+    name: capture_notes.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

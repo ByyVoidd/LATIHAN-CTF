@@ -1,0 +1,74 @@
+id: FOR-011
+name: "Last Tab Open"
+slug: for-011-last-tab-open
+category: forensics
+difficulty: hard
+author: "Tim Lab LKS CTF"
+version: 1
+points: 500
+
+description: |
+  Profil browser Chrome di workstation finance menyimpan History SQLite.
+  Segera setelah pencarian web, sebuah script PowerShell diunduh dari
+  domain tak terduga. Korelasikan tabel downloads, keyword_search_terms,
+  urls, dan visits untuk membangun flag dari istilah pencarian, host
+  unduhan, dan waktu mulai unduhan dalam UTC.
+
+scenario: |
+  Catatan profil Rina di WS-FIN-07 menunjukkan aktivitas mencurigakan pada
+  21 September 2026. Analis diminta menemukan satu unduhan .ps1 yang selesai
+  (state=1), mengambil tab_url dan start_time, lalu mencari istilah
+  pencarian terakhir pada atau sebelum waktu unduhan. Ada unduhan PDF dan
+  pencarian lain sebagai decoy.
+
+objectives:
+  - Query tabel downloads dan temukan unduhan script PowerShell yang selesai.
+  - Korelasikan keyword_search_terms, urls, dan visits untuk mencari istilah pencarian sebelum unduhan.
+  - Konversi timestamp Chrome ke UTC dan susun flag sesuai format.
+
+topics:
+  - Browser forensics
+  - SQLite
+  - Chrome timestamps
+  - Timeline correlation
+
+tools:
+  - sqlite3
+  - Python
+  - DB Browser for SQLite
+
+learning_objectives:
+  - Membaca skema History Chrome dan mengidentifikasi tabel yang relevan.
+  - Mengonversi WebKit/Chrome timestamp ke waktu UTC.
+  - Menghubungkan pencarian web dengan unduhan file untuk membangun timeline.
+
+tags:
+  - browser
+  - sqlite
+  - chrome
+  - timeline
+
+hints:
+  - id: h1
+    text: "Buka History dengan mode read-only. Tabel downloads menyimpan target_path, tab_url, start_time, state, dan mime_type."
+  - id: h2
+    text: "Filter target_path yang berakhiran .ps1 dan state=1; ambil tab_url untuk host, lalu konversi start_time dari mikrodetik sejak 1601-01-01 UTC."
+  - id: h3
+    text: "Join keyword_search_terms.url_id ke urls.id lalu ke visits.url; pilih visit_time terbesar yang <= start_time unduhan. Term lowercase, spasi jadi underscore, waktu format YYYYMMDDTHHMMSSZ."
+
+flag: "LKS{payroll_backup_script_files.nusantaracloud.example_20260921T221033Z}"
+
+files:
+  - path: public/History
+    name: History
+    content_type: application/vnd.sqlite3
+  - path: public/browser_note.txt
+    name: browser_note.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

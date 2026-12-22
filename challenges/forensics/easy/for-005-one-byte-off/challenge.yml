@@ -1,0 +1,83 @@
+id: FOR-005
+name: "One Byte Off"
+slug: for-005-one-byte-off
+category: forensics
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Manifest SHA-256 ditandatangani sebelum bundle konfigurasi disalin dari
+  server, tetapi tepat satu file di bundle telah berubah. Hitung ulang hash
+  setiap file, bandingkan dengan manifest, dan gunakan nama file serta
+  delapan karakter pertama hash yang tercatat untuk menyusun flag.
+
+scenario: |
+  Bundle konfigurasi berisi empat file .conf dan `manifest.sha256`.
+  Triage note menyatakan hanya satu file yang tidak lagi cocok dengan hash
+  tercatat. Analis harus menghitung SHA-256 tiap file yang dirujuk manifest,
+  menemukan satu mismatch, lalu melaporkan nama file tanpa ekstensi beserta
+  prefix hash yang diharapkan dari manifest.
+
+objectives:
+  - Parse format manifest sha256sum.
+  - Verifikasi SHA-256 setiap file yang dirujuk manifest.
+  - Identifikasi satu file yang berubah dan susun flag dari stem serta prefix hash lamanya.
+
+topics:
+  - File integrity
+  - SHA-256
+  - Hash verification
+
+tools:
+  - sha256sum
+  - Python
+  - certutil
+
+learning_objectives:
+  - Memverifikasi integritas file terhadap manifest hash.
+  - Membedakan hash yang diharapkan di manifest dengan hash file yang telah diubah.
+  - Menunjukkan bukti perubahan konfigurasi secara terukur.
+
+tags:
+  - hash
+  - integrity
+  - manifest
+
+hints:
+  - id: h1
+    text: "Format setiap baris manifest adalah '<64 hex>  <path relatif>'. Path dihitung dari folder public/."
+  - id: h2
+    text: "Gunakan hashlib.sha256 atau sha256sum untuk setiap file di bundle/, lalu bandingkan dengan nilai di manifest."
+  - id: h3
+    text: "Ambil stem file yang mismatch dan 8 karakter pertama hash dari manifest (hash lama), bukan hash file yang sudah diubah."
+
+flag: "LKS{collector_8445863a}"
+
+files:
+  - path: public/manifest.sha256
+    name: manifest.sha256
+    content_type: text/plain
+  - path: public/triage_note.txt
+    name: triage_note.txt
+    content_type: text/plain
+  - path: public/bundle/allowlist.conf
+    name: allowlist.conf
+    content_type: text/plain
+  - path: public/bundle/collector.conf
+    name: collector.conf
+    content_type: text/plain
+  - path: public/bundle/retention.conf
+    name: retention.conf
+    content_type: text/plain
+  - path: public/bundle/transport.conf
+    name: transport.conf
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

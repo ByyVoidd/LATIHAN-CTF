@@ -1,0 +1,71 @@
+id: FOR-007
+name: "The Report That Wasn't"
+slug: for-007-report-that-wasnt
+category: forensics
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Laporan insiden tampak diterbitkan oleh Blue Team pada 2 September 2026,
+  tetapi properti dokumen menyimpan cerita berbeda. Periksa paket DOCX
+  sebagai arsip ZIP, baca core properties dan custom properties, lalu susun
+  flag dari creator, tanggal created, dan SourceTicket.
+
+scenario: |
+  Request note meminta verifikasi kepemilikan dokumen `incident_report.docx`.
+  Teks yang terlihat dapat diketik manual; metadata paket Office adalah
+  sumber yang diminta. Analis harus membaca docProps/core.xml dan
+  docProps/custom.xml untuk menemukan creator sebenarnya, tanggal created
+  dalam UTC, dan SourceTicket.
+
+objectives:
+  - Buka DOCX sebagai paket ZIP dan periksa struktur OOXML-nya.
+  - Baca creator serta created dari docProps/core.xml dan SourceTicket dari docProps/custom.xml.
+  - Susun flag dari metadata, bukan dari klaim "Blue Team" di badan dokumen.
+
+topics:
+  - Document metadata
+  - OOXML
+  - DOCX internals
+
+tools:
+  - Python
+  - unzip
+  - xmlstarlet
+
+learning_objectives:
+  - Memahami DOCX sebagai arsip ZIP berisi XML.
+  - Membaca core properties dan custom properties paket Office.
+  - Membedakan isi dokumen yang dapat diketik manual dari metadata paket.
+
+tags:
+  - docx
+  - metadata
+  - ooxml
+
+hints:
+  - id: h1
+    text: "Buka file dengan zipfile atau unzip; di dalamnya ada docProps/core.xml dan docProps/custom.xml."
+  - id: h2
+    text: "Di core.xml cari elemen creator dan created. Di custom.xml cari properti dengan name='SourceTicket'."
+  - id: h3
+    text: "Ambil tanggal UTC dari created dengan format YYYYMMDD; creator dan SourceTicket ditulis apa adanya. Abaikan teks 'Blue Team' di badan dokumen."
+
+flag: "LKS{m.kusuma_20260829_IR-2291}"
+
+files:
+  - path: public/incident_report.docx
+    name: incident_report.docx
+    content_type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  - path: public/request.txt
+    name: request.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

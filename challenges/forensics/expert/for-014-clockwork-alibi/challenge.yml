@@ -1,0 +1,79 @@
+id: FOR-014
+name: "Clockwork Alibi"
+slug: for-014-clockwork-alibi
+category: forensics
+difficulty: expert
+author: "Tim Lab LKS CTF"
+version: 1
+points: 1000
+
+description: |
+  Tiga sumber log dengan zona waktu berbeda menceritakan satu sesi user
+  fajar: login SSH di auth.log (WIB), kunjungan Vault export di Chrome
+  History (WebKit time), dan proses 7z.exe di Windows Event XML (UTC).
+  Normalisasi ketiganya ke UTC dan susun timeline dalam format flag yang
+  ditentukan.
+
+scenario: |
+  Investigasi IR-2027-1104 memfokuskan pada user fajar. Site note
+  menegaskan auth.log memakai waktu lokal host WIB (UTC+7) tanpa tahun
+  (tahun 2026), SystemTime XML sudah UTC, dan History memakai mikrodetik
+  sejak 1601-01-01 UTC. Temukan tiga event untuk fajar, konversi ke UTC,
+  dan susun flag berisi tiga timestamp serta nama user.
+
+objectives:
+  - Temukan login sukses fajar di auth.log dan konversi waktu lokal WIB ke UTC.
+  - Temukan kunjungan halaman Vault export di History dan konversi Chrome timestamp ke UTC.
+  - Temukan proses 7z.exe milik fajar di XML event dan susun flag timeline ketiga timestamp dalam UTC.
+
+topics:
+  - Timeline reconstruction
+  - Timezone conversion
+  - Multi-source correlation
+
+tools:
+  - Python
+  - sqlite3
+  - grep
+
+learning_objectives:
+  - Menormalkan timestamp dari system logging, browser, dan Windows Event XML ke UTC.
+  - Mengenali perbedaan zona waktu lokal host dan waktu UTC.
+  - Mengkorelasikan tiga sumber independen menjadi satu timeline yang konsisten.
+
+tags:
+  - timeline
+  - timezone
+  - chrome
+  - windows-event
+
+hints:
+  - id: h1
+    text: "auth.log: cari baris Accepted password untuk fajar, lalu kurangi 7 jam dari waktu lokal 2026 untuk mendapat UTC."
+  - id: h2
+    text: "History: query url yang mengandung vault.internal.example/export, ambil visit_time, lalu konversi mikrodetik sejak 1601-01-01 UTC."
+  - id: h3
+    text: "events_export.xml: cari EventID 4688 dengan SubjectUserName fajar dan CommandLine yang memuat 7z. Format ketiga hasil sebagai YYYYMMDDTHHMMSSZ dan akhiri dengan _fajar."
+
+flag: "LKS{20261103T230211Z_20261103T230548Z_20261103T230922Z_fajar}"
+
+files:
+  - path: public/auth.log
+    name: auth.log
+    content_type: text/plain
+  - path: public/events_export.xml
+    name: events_export.xml
+    content_type: application/xml
+  - path: public/History
+    name: History
+    content_type: application/vnd.sqlite3
+  - path: public/site_note.txt
+    name: site_note.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

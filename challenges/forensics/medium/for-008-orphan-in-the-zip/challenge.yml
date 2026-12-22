@@ -1,0 +1,71 @@
+id: FOR-008
+name: "Orphan in the Zip"
+slug: for-008-orphan-in-the-zip
+category: forensics
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Arsip bukti hanya menampilkan dua file di central directory, padahal
+  formulir serah terima menyebut tiga. Satu entri telah dihapus dari central
+  directory tetapi local file header-nya masih tertinggal di byte mentah.
+  Pulihkan entri yang hilang dan baca baris key=value di dalamnya.
+
+scenario: |
+  `evidence_bundle.zip` dilaporkan kehilangan satu berkas. Analis harus
+  memindai raw bytes untuk signature local file header (PK 03 04),
+  mencocokkannya dengan entri yang terdaftar, lalu mendekompresi orphan
+  entry di luar central directory untuk membaca operator, token_a, dan
+  token_b.
+
+objectives:
+  - Pahami perbedaan local file header dan central directory pada ZIP.
+  - Temukan dan dekompresi orphan entry yang tidak terdaftar di central directory.
+  - Baca field operator, token_a, dan token_b dari entri hasil pemulihan.
+
+topics:
+  - ZIP structure
+  - Deleted file recovery
+  - Raw byte analysis
+
+tools:
+  - Python
+  - zipdetails
+  - binwalk
+
+learning_objectives:
+  - Membedakan local file header dan central directory pada format ZIP.
+  - Memulihkan entri ZIP orphan secara manual berdasarkan header dan CRC.
+  - Memvalidasi hasil dekompresi deflate terhadap CRC yang tercatat.
+
+tags:
+  - zip
+  - carving
+  - deleted-files
+
+hints:
+  - id: h1
+    text: "zipfile hanya membaca central directory. Pindai seluruh bytes untuk signature PK 03 04 dan parse header lokal 30 byte."
+  - id: h2
+    text: "Header lokal memuat ukuran terkompresi, ukuran nama, ukuran extra, dan CRC. Payload mengikuti nama dan extra."
+  - id: h3
+    text: "Nama entri orphan tidak ada di central directory. Dekompresi payload (metode 8 = deflate) lalu baca operator, token_a, token_b; lowercase semuanya."
+
+flag: "LKS{dewi_ghost_archive}"
+
+files:
+  - path: public/evidence_bundle.zip
+    name: evidence_bundle.zip
+    content_type: application/zip
+  - path: public/notes.txt
+    name: notes.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

@@ -1,0 +1,72 @@
+id: FOR-002
+name: "Lens Never Lies"
+slug: for-002-lens-never-lies
+category: forensics
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Foto bukti dari pos pemeriksaan malam hari memiliki timestamp file yang
+  tidak dapat diandalkan. Metadata EXIF yang ditulis kamera menyimpan model,
+  waktu pengambilan asli, dan perangkat lunak yang digunakan. Ekstrak tag
+  EXIF yang tepat untuk membentuk flag.
+
+scenario: |
+  Bukti `checkpoint_photo.jpg` dikumpulkan di gate B. Brief investigasi
+  menegaskan nama file dan timestamp sistem operasi tidak reliabel. Analis
+  harus membaca blok EXIF dari JPEG dan menemukan Model kamera,
+  DateTimeOriginal, serta Software. Kamera memakai UTC+7, tetapi brief
+  meminta nilai tanggal dipakai apa adanya tanpa digeser.
+
+objectives:
+  - Temukan segmen APP1 EXIF pada file JPEG.
+  - Parse IFD0 dan Exif IFD untuk membaca Model, Software, dan DateTimeOriginal.
+  - Susun flag dari ketiga nilai tersebut sesuai format di brief.
+
+topics:
+  - EXIF metadata
+  - JPEG structure
+  - Timestamp analysis
+
+tools:
+  - exiftool
+  - Python
+  - Pillow
+
+learning_objectives:
+  - Membaca segmen APP1 EXIF dan header TIFF di dalam JPEG.
+  - Membedakan tag DateTime dan DateTimeOriginal.
+  - Menyusun temuan investigasi dari metadata kamera yang dapat diverifikasi.
+
+tags:
+  - exif
+  - jpeg
+  - metadata
+  - timeline
+
+hints:
+  - id: h1
+    text: "Cari marker JPEG APP1 (FF E1) yang dimulai dengan string 'Exif\\0\\0', lalu ikuti header TIFF di dalamnya."
+  - id: h2
+    text: "Tag Model ada di IFD0 (0x0110), Software di IFD0 (0x0131), dan DateTimeOriginal ada di Exif IFD (0x9003) yang ditunjuk tag 0x8769."
+  - id: h3
+    text: "Pakai tanggal dari DateTimeOriginal (YYYYMMDD), bukan DateTime. Hapus spasi dari nilai Software, lalu susun LKS{<model>_<tanggal>_<software>}."
+
+flag: "LKS{NC-420_20260814_FieldSync2.3}"
+
+files:
+  - path: public/checkpoint_photo.jpg
+    name: checkpoint_photo.jpg
+    content_type: image/jpeg
+  - path: public/photo_brief.txt
+    name: photo_brief.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

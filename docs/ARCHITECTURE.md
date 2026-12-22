@@ -2,7 +2,7 @@
 
 Dokumen ini adalah hasil **Phase 1 — Architecture**. Isinya menjelaskan kebutuhan, pilihan teknologi, struktur proyek, model data, kontrak API, format challenge, model keamanan, dan rencana implementasi.
 
-Status: **disetujui**. Phase 1 selesai, Phase 2 (core platform) sudah diimplementasikan, dan Phase 3A (Web Exploitation, 15 challenge) selesai dan teruji. Kategori lain dan katalog 90 challenge final dikerjakan pada tahap Phase 3 berikutnya.
+Status: **disetujui**. Phase 1 selesai, Phase 2 (core platform) sudah diimplementasikan, Phase 3A (Web Exploitation, 15 challenge) selesai dan teruji, serta Phase 3B (Digital Forensics, 15 challenge) selesai dan teruji. Kategori lain dan katalog 90 challenge final dikerjakan pada tahap Phase 3 berikutnya.
 
 ---
 
@@ -212,7 +212,7 @@ Database + API          ── frontend hanya melihat metadata yang diizinkan
 
 `seed_db.py` bersifat idempoten. Seed ulang memperbarui metadata challenge tanpa menghapus `solves`, `attempts`, `hint_unlocks`, atau akun pengguna. Perubahan ID challenge harus dihindari setelah dipakai.
 
-Seed parsial kategori didukung dengan `seed_db.py --category web` (dan `validate_challenges.py --category web`). Validasi distribusi dan penonaktifan challenge yang hilang dibatasi ke kategori yang dipilih, sehingga kategori yang belum dibuat tidak diperlukan dan challenge kategori lain tidak tersentuh. ID challenge Web yang hilang dari katalog Web (misalnya fixture `WEB-900`) akan dinonaktifkan.
+Seed parsial kategori didukung dengan `seed_db.py --category <kategori>` (dan `validate_challenges.py --category <kategori>`), misalnya `web` atau `forensics`. Validasi distribusi dan penonaktifan challenge yang hilang dibatasi ke kategori yang dipilih, sehingga kategori yang belum dibuat tidak diperlukan dan challenge kategori lain tidak tersentuh. ID challenge Web yang hilang dari katalog Web (misalnya fixture `WEB-900`) akan dinonaktifkan; dengan cara yang sama, seed ulang Forensics hanya memperbarui challenge Forensics dan mempertahankan progres peserta.
 
 ---
 
@@ -732,8 +732,8 @@ Status Phase 2: selesai. Backend, migrasi, seed, skrip validasi, frontend, tes b
 Dikerjakan bertahap per kategori agar kualitas terjaga:
 
 1. **3A Web Exploitation** — 15 challenge, 5 statis dan 10 dengan layanan lab (selesai).
-2. **3B Cryptography** — 15 challenge dan verifier.
-3. **3C Digital Forensics** — 15 challenge dengan artefak nyata.
+2. **3B Digital Forensics** — 15 challenge statis dengan artefak nyata dan verifier otomatis (selesai).
+3. **3C Cryptography** — 15 challenge dan verifier.
 4. **3D Reverse Engineering** — 15 challenge dengan binary/source dan verifier.
 5. **3E Pwn** — 15 challenge dengan layanan lab terisolasi dan exploit yang teruji.
 6. **3F OSINT** — 15 challenge dengan korpus data fiktif.
@@ -741,6 +741,8 @@ Dikerjakan bertahap per kategori agar kualitas terjaga:
 Setiap batch selesai hanya jika validator, verifier, dan pemeriksaan duplikasi lulus. Writeup dan learning objectives ditulis bersama challenge, bukan ditunda.
 
 Status Phase 3A: selesai. Lima belas challenge Web (WEB-001 sampai WEB-015) sudah di-seed ke database demo, seluruh validator dan verifier lulus, lab Docker terisolasi berjalan di loopback, serta backend, frontend, build produksi, E2E, dan seed parsial Web sudah diuji. Detail ada di `docs/WEB_EXPLOITATION.md`.
+
+Status Phase 3B: selesai. Lima belas challenge Digital Forensics (FOR-001 sampai FOR-015) memiliki artefak publik, metadata lengkap, tiga hint bertahap, writeup sembilan bagian, dan verifier otomatis berbasis library standar Python. Seluruh challenge bersifat statis tanpa lab Docker dan telah di-seed secara parsial ke database demo tanpa mengubah challenge atau progres Web. Validator katalog, `verify_challenges.py --category forensics`, 35 tes backend, typecheck, unit test, dan build frontend lulus. Detail ada di `docs/DIGITAL_FORENSICS.md`.
 
 ### Phase 4 — Integration
 

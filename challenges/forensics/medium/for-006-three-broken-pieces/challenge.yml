@@ -1,0 +1,78 @@
+id: FOR-006
+name: "Three Broken Pieces"
+slug: for-006-three-broken-pieces
+category: forensics
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Arsip ZIP yang dikirim melalui tautan berbatas ukuran terpecah menjadi
+  tiga bagian berurutan. Rekonstruksi arsip dari ketiga bagian, buka README
+  dan ledger di dalamnya, lalu hitung total SETTLED per merchant untuk
+  menemukan merchant dengan total tertinggi dan jumlah baris SETTLED.
+
+scenario: |
+  Bukti `backup.zip.001` sampai `backup.zip.003` adalah rentang byte mentah
+  dari satu arsip. Handover note meminta analis menggabungkan bagian sesuai
+  urutan numerik. Di dalam arsip terdapat README.txt berisi aturan
+  perhitungan dan ledger.csv berisi 12 transaksi dengan status SETTLED atau
+  REVERSED.
+
+objectives:
+  - Rekonstruksi arsip ZIP dari tiga potongan byte sesuai urutan numerik.
+  - Baca README.txt dan ledger.csv dari arsip hasil rekonstruksi.
+  - Hitung total amount per merchant hanya dari baris SETTLED dan tentukan pemenangnya.
+
+topics:
+  - Archive reconstruction
+  - Split files
+  - CSV data analysis
+
+tools:
+  - Python
+  - cat
+  - unzip
+  - spreadsheet
+
+learning_objectives:
+  - Menggabungkan file split menjadi arsip yang valid.
+  - Memverifikasi hasil rekonstruksi dengan signature dan testzip.
+  - Menghitung agregasi data keuangan sambil mengabaikan transaksi REVERSED.
+
+tags:
+  - zip
+  - reconstruction
+  - ledger
+
+hints:
+  - id: h1
+    text: "Gabungkan byte backup.zip.001, backup.zip.002, dan backup.zip.003 sesuai urutan, lalu pastikan hasilnya dimulai dengan PK 03 04."
+  - id: h2
+    text: "Buka arsip hasil rekonstruksi dan baca README.txt. Baris REVERSED diabaikan; hanya SETTLED yang dihitung."
+  - id: h3
+    text: "Jumlahkan amount per merchant dari baris SETTLED. Nama merchant lowercase dengan spasi menjadi tanda hubung; format LKS{<merchant>_<total>_<jumlah-baris-settled>}."
+
+flag: "LKS{sentosa-cloud_6290_11}"
+
+files:
+  - path: public/backup.zip.001
+    name: backup.zip.001
+    content_type: application/octet-stream
+  - path: public/backup.zip.002
+    name: backup.zip.002
+    content_type: application/octet-stream
+  - path: public/backup.zip.003
+    name: backup.zip.003
+    content_type: application/octet-stream
+  - path: public/handover.txt
+    name: handover.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

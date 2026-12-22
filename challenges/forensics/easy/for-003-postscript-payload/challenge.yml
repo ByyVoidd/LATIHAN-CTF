@@ -1,0 +1,71 @@
+id: FOR-003
+name: "Postscript Payload"
+slug: for-003-postscript-payload
+category: forensics
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Sebuah handbook gambar terbuka normal, tetapi ukurannya jauh lebih besar
+  dari piksel yang terlihat. Data tambahan ditemukan setelah penanda akhir
+  PNG. Carve data tersebut, buka arsip di dalamnya, dan baca catatan audit
+  untuk menyusun flag.
+
+scenario: |
+  Bukti `handbook.png` diterima di meja intake. Pemeriksaan ukuran
+  menunjukkan ada data liar setelah chunk IEND. Tugas analis adalah
+  menemukan batas akhir PNG, mengekstrak arsip yang tersisip, lalu membaca
+  field job dan lot dari audit log di dalam arsip.
+
+objectives:
+  - Temukan offset akhir PNG melalui chunk IEND.
+  - Carve arsip ZIP yang tersisip setelah IEND.
+  - Baca field job dan lot dari recovery/audit.txt.
+
+topics:
+  - File carving
+  - Appended data
+  - PNG and ZIP structure
+
+tools:
+  - Python
+  - binwalk
+  - unzip
+
+learning_objectives:
+  - Memahami bahwa data dapat disisipkan setelah akhir format yang sah.
+  - Mengenali signature ZIP lokal PK 03 04 pada data hasil carve.
+  - Membaca isi arsip hasil carve untuk membuktikan penyisipan.
+
+tags:
+  - carving
+  - png
+  - zip
+  - steganography
+
+hints:
+  - id: h1
+    text: "Telusuri chunk PNG dari offset 8 sampai menemukan chunk IEND; byte setelah IEND bukan bagian dari gambar."
+  - id: h2
+    text: "Data setelah IEND diawali signature ZIP lokal PK 03 04. Simpan potongan itu sebagai file .zip lalu buka."
+  - id: h3
+    text: "Baca recovery/audit.txt, ambil nilai job dan lot, lowercase keduanya, lalu susun LKS{<job>_<lot>}."
+
+flag: "LKS{sparrow-19_7f3a}"
+
+files:
+  - path: public/handbook.png
+    name: handbook.png
+    content_type: image/png
+  - path: public/intake.txt
+    name: intake.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

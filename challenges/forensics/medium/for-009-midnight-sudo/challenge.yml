@@ -1,0 +1,75 @@
+id: FOR-009
+name: "Midnight Sudo"
+slug: for-009-midnight-sudo
+category: forensics
+difficulty: medium
+author: "Tim Lab LKS CTF"
+version: 1
+points: 250
+
+description: |
+  Dalam jendela 15 menit, satu alamat eksternal menghasilkan banyak
+  kegagalan password SSH lalu berhasil login. Sesi tersebut memakai sudo
+  untuk membuat akun lokal baru. Korelasikan auth.log dan syslog untuk
+  mengikuti rantai serangan dan menyusun flag.
+
+scenario: |
+  Host srv-app02 tercatat membuat akun layanan tak terduga. Triage note
+  meminta analis menemukan IP eksternal dengan minimal lima Failed
+  password yang kemudian Accepted, mengambil user dari login tersebut, lalu
+  menemukan akun baru yang dibuat setelah login di syslog. Ada beberapa
+  login dan useradd lain yang berperan sebagai decoy.
+
+objectives:
+  - Temukan IP dengan Failed password terbanyak yang kemudian berhasil login di auth.log.
+  - Ambil user dari sesi SSH yang berhasil tersebut.
+  - Korelasikan dengan syslog untuk menemukan akun yang dibuat sesi itu dan susun flag.
+
+topics:
+  - Linux log analysis
+  - SSH authentication
+  - Privilege escalation
+
+tools:
+  - grep
+  - awk
+  - Python
+
+learning_objectives:
+  - Menghitung kegagalan autentikasi per IP dan mengaitkannya dengan login sukses.
+  - Mengorelasikan auth.log dan syslog melalui user serta timestamp.
+  - Mengenali aktivitas useradd mencurigakan dan decoy-nya.
+
+tags:
+  - linux
+  - auth-log
+  - syslog
+  - correlation
+
+hints:
+  - id: h1
+    text: "Hitung Failed password per IP di auth.log. Hanya satu IP yang punya minimal lima kegagalan sebelum akhirnya Accepted."
+  - id: h2
+    text: "Perhatikan timestamp login sukses untuk user tersebut. Di syslog, cari baris sudo yang menjalankan /usr/sbin/useradd dari user itu."
+  - id: h3
+    text: "Ambil nama akun dari baris useradd 'new user: name=...' pada waktu setelah login. Format LKS{<ip>_<user>_<akun-baru>}."
+
+flag: "LKS{203.0.113.47_deploy_svc-backup}"
+
+files:
+  - path: public/auth.log
+    name: auth.log
+    content_type: text/plain
+  - path: public/syslog
+    name: syslog
+    content_type: text/plain
+  - path: public/triage.txt
+    name: triage.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

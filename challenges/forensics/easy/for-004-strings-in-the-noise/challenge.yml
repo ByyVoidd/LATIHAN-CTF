@@ -1,0 +1,70 @@
+id: FOR-004
+name: "Strings in the Noise"
+slug: for-004-strings-in-the-noise
+category: forensics
+difficulty: easy
+author: "Tim Lab LKS CTF"
+version: 1
+points: 100
+
+description: |
+  Dump firmware dari gateway sensor yang gagal boot berisi header teks dan
+  record biner. Marker teks menunjukkan lokasi dan format record; setiap
+  payload di-XOR dengan kunci satu byte. Parse dump, decode kedua record,
+  dan gabungkan hasilnya menjadi flag.
+
+scenario: |
+  Sensor GW-12 berhenti melakukan boot setelah update yang gagal. Tim
+  mengambil `sensor_dump.bin`. Readme dump menjelaskan marker KEY=0x..,
+  MARK-R1:, dan MARK-R2:. Analis perlu menulis parser kecil untuk mengambil
+  panjang payload, melakukan XOR, dan membaca dua string hasil decode.
+
+objectives:
+  - Temukan kunci XOR satu byte dari marker KEY=0x..
+  - "Parse record MARK-R1: dan MARK-R2: beserta byte panjang dan payload."
+  - XOR payload dengan kunci dan susun flag dari kedua hasil decode.
+
+topics:
+  - Binary artifact analysis
+  - XOR decoding
+  - Strings extraction
+
+tools:
+  - Python
+  - xxd
+  - hexdump
+
+learning_objectives:
+  - Membaca marker ASCII di dalam dump biner.
+  - Mengikuti format record length-prefixed dengan benar.
+  - Melakukan XOR satu byte dan memvalidasi hasil sebagai ASCII.
+
+tags:
+  - binary
+  - xor
+  - firmware
+
+hints:
+  - id: h1
+    text: "Cari teks ASCII KEY=0x di dalam dump; dua digit setelahnya adalah kunci XOR dalam heksadesimal."
+  - id: h2
+    text: "Setelah marker MARK-R1: atau MARK-R2:, satu byte berikutnya adalah panjang payload, lalu payload mentah menyusul."
+  - id: h3
+    text: "XOR setiap byte payload dengan kunci yang sama sampai menjadi teks ASCII. Flag memakai urutan LKS{<R1>_<R2>}."
+
+flag: "LKS{firmware_v3}"
+
+files:
+  - path: public/sensor_dump.bin
+    name: sensor_dump.bin
+    content_type: application/octet-stream
+  - path: public/readme.txt
+    name: readme.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

@@ -1,12 +1,14 @@
-"""Main quality gate for the Web Exploitation challenge category.
+"""Main quality gate for a challenge category.
 
 Usage:
-  python scripts/verify_challenges.py
-  python scripts/verify_challenges.py --with-labs
+  python scripts/verify_challenges.py                       # default: web
+  python scripts/verify_challenges.py --with-labs           # web with Docker labs
+  python scripts/verify_challenges.py --category forensics
 
 Without --with-labs, lab verifiers run only when their loopback target is
 already reachable. With --with-labs, the script starts missing labs through
 scripts/lab_manager.py, runs every verifier, and stops only the labs it started.
+Challenge categories without service labs simply skip lab startup.
 The output never prints raw flags.
 """
 
@@ -39,7 +41,7 @@ from app.services.challenge_loader import (  # noqa: E402
 from app.services.platform_config import PlatformConfig, load_platform_config  # noqa: E402
 from app.services.seed_service import seed_catalog  # noqa: E402
 
-CATEGORY = "web"
+DEFAULT_CATEGORY = "web"
 EXPECTED_DISTRIBUTION = {"easy": 5, "medium": 5, "hard": 3, "expert": 2}
 EXPECTED_TOTAL = sum(EXPECTED_DISTRIBUTION.values())
 WRITEUP_HEADINGS = [
@@ -100,7 +102,12 @@ def _writeup_heading_errors(text: str) -> list[str]:
     return errors
 
 
-def _seed_check(root: Path, platform: PlatformConfig, loaded_flags: dict[str, str]) -> tuple[bool, str]:
+def _seed_check(
+    root: Path,
+    platform: PlatformConfig,
+    loaded_flags: dict[str, str],
+    category: str,
+) -> tuple[bool, str]:
     with tempfile.TemporaryDirectory(prefix="lks-verify-seed-") as temp_dir:
         db_path = (Path(temp_dir) / "verify.db").as_posix()
         database = Database(f"sqlite:///{db_path}")
@@ -112,7 +119,7 @@ def _seed_check(root: Path, platform: PlatformConfig, loaded_flags: dict[str, st
                     root,
                     platform,
                     TEST_PEPPER,
-                    categories={CATEGORY},
+                    categories={category},
                 )
                 rows = db.scalars(select(Challenge).where(Challenge.is_active.is_(True))).all()
                 if len(rows) != len(loaded_flags):
@@ -128,7 +135,7 @@ def _seed_check(root: Path, platform: PlatformConfig, loaded_flags: dict[str, st
                     root,
                     platform,
                     TEST_PEPPER,
-                    categories={CATEGORY},
+                    categories={category},
                 )
                 all_rows = db.scalars(select(Challenge)).all()
                 if all_rows and len(all_rows) != len(rows):
@@ -205,7 +212,12 @@ def _stop_labs(ids: list[str]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verifikasi lengkap challenge Web Exploitation.")
+    parser = argparse.ArgumentParser(description="Verifikasi lengkap challenge per kategori.")
+    parser.add_argument(
+        "--category",
+        default=DEFAULT_CATEGORY,
+        help=f"Kategori challenge yang diverifikasi (default: {DEFAULT_CATEGORY}).",
+    )
     parser.add_argument("--with-labs", action="store_true", help="Jalankan lab Docker yang belum aktif lalu verifikasi.")
     parser.add_argument("--challenges-root", type=Path, default=None, help="Folder challenge (default: CHALLENGE_ROOT).")
     parser.add_argument("--verifier-timeout", type=int, default=90, help="Batas waktu per verifier (detik).")
@@ -214,46 +226,50 @@ def main() -> int:
 
     settings = get_settings()
     platform = load_platform_config()
+    if args.category not in platform.category_map:
+        parser.error(f"Kategori tidak dikenal: {args.category}")
+    category = args.category
+    category_label = platform.category_map[category].label
     challenge_root = (args.challenges_root or settings.resolved_challenge_root).resolve()
     report = Report()
 
-    print("LKS CTF Training Lab 2027 — Verifikasi Web Exploitation")
+    print(f"LKS CTF Training Lab 2027 — Verifikasi {category_label}")
     print(f"Root katalog : {challenge_root}")
     print(f"Mode         : {'dengan lab Docker (--with-labs)' if args.with_labs else 'non-lab + lab yang sudah aktif'}")
 
     result: CatalogLoadResult = load_all_challenges(challenge_root, platform)
-    web_challenges = [item for item in result.challenges if item.category == CATEGORY]
+    category_challenges = [item for item in result.challenges if item.category == category]
     duplicate_flag_ids = set(result.duplicate_flags)
-    true_duplicate_flags = [item.id for item in web_challenges if item.id in duplicate_flag_ids]
+    true_duplicate_flags = [item.id for item in category_challenges if item.id in duplicate_flag_ids]
 
     report.section("KATALOG DAN METADATA")
     report.check(
         "Catalog loader compatibility",
         not result.errors and not result.duplicate_ids and not result.duplicate_slugs and not true_duplicate_flags,
-        f"{len(web_challenges)} challenge web dimuat; error={len(result.errors)}"
+        f"{len(category_challenges)} challenge {category} dimuat; error={len(result.errors)}"
         + (f"; detail: {result.errors[0][0]}: {result.errors[0][1]}" if result.errors else ""),
     )
 
     report.check(
         "Challenge count",
-        len(web_challenges) == EXPECTED_TOTAL,
-        f"ditemukan {len(web_challenges)}, seharusnya {EXPECTED_TOTAL}",
+        len(category_challenges) == EXPECTED_TOTAL,
+        f"ditemukan {len(category_challenges)}, seharusnya {EXPECTED_TOTAL}",
     )
 
-    ids = [item.id for item in web_challenges]
+    ids = [item.id for item in category_challenges]
     report.check("Unique challenge IDs", len(ids) == len(set(ids)), f"{len(set(ids))} ID unik")
-    flags = [item.flag for item in web_challenges]
+    flags = [item.flag for item in category_challenges]
     report.check("Unique flags", len(flags) == len(set(flags)), f"{len(set(flags))} flag unik")
 
-    counts = {difficulty: sum(1 for item in web_challenges if item.difficulty == difficulty) for difficulty in EXPECTED_DISTRIBUTION}
+    counts = {difficulty: sum(1 for item in category_challenges if item.difficulty == difficulty) for difficulty in EXPECTED_DISTRIBUTION}
     report.check(
         "Difficulty distribution",
-        counts == EXPECTED_DISTRIBUTION and not check_distribution(web_challenges, platform, categories={CATEGORY}),
+        counts == EXPECTED_DISTRIBUTION and not check_distribution(category_challenges, platform, categories={category}),
         ", ".join(f"{key}={value}" for key, value in counts.items()),
     )
 
     metadata_errors: list[str] = []
-    for item in web_challenges:
+    for item in category_challenges:
         missing: list[str] = []
         for field_name in ("name", "slug", "description", "scenario", "author"):
             if not str(getattr(item, field_name, "")).strip():
@@ -280,7 +296,7 @@ def main() -> int:
     writeup_errors: list[str] = []
     verifier_errors: list[str] = []
     artifact_counts: dict[str, int] = {}
-    for item in web_challenges:
+    for item in category_challenges:
         artifact_counts[item.id] = len(item.files)
         for file_in in item.files:
             if not file_in.absolute_path.is_file():
@@ -315,24 +331,29 @@ def main() -> int:
     )
 
     report.section("SEEDING DATABASE SEMENTARA")
-    if web_challenges:
+    if category_challenges:
         seed_ok, seed_detail = _seed_check(
             challenge_root,
             platform,
-            {item.id: item.flag for item in web_challenges},
+            {item.id: item.flag for item in category_challenges},
+            category,
         )
         report.check(
-            "Database seeding compatibility (partial Web, idempotent)",
+            f"Database seeding compatibility (partial {category}, idempotent)",
             seed_ok,
             seed_detail,
         )
     else:
-        report.check("Database seeding compatibility (partial Web, idempotent)", False, "tidak ada challenge web untuk di-seed.")
+        report.check(
+            f"Database seeding compatibility (partial {category}, idempotent)",
+            False,
+            f"tidak ada challenge {category} untuk di-seed.",
+        )
 
     report.section("VERIFIER PER CHALLENGE")
     lab_targets = {
         item.id: str(item.lab.get("target", "")).rstrip("/")
-        for item in web_challenges
+        for item in category_challenges
         if isinstance(item.lab, dict) and item.lab.get("type") == "service"
     }
     initially_up = {cid for cid, target in lab_targets.items() if target and _target_reachable(target)}
@@ -356,7 +377,7 @@ def main() -> int:
     labs_reachable_now = 0
 
     try:
-        for item in web_challenges:
+        for item in category_challenges:
             verify_path = item.source_dir / "solution" / "verify.py"
             is_lab = isinstance(item.lab, dict) and item.lab.get("type") == "service"
             if is_lab:
