@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+Date: Tue, 01 Dec 2026 08:00:00 GMT
+Server: LabFixture/1.0
+Content-Type: text/plain; charset=utf-8
+X-Lab-Clue: TEtTe2ZpeHR1cmVfb25seV9iYXNlNjRfZGVtb30=
+Content-Length: 52
+Connection: close
+
+Endpoint aktif. Tidak ada data rahasia di body respons.

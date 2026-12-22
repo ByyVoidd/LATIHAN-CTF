@@ -1,0 +1,54 @@
+id: WEB-900
+name: "Fixture: Header Rahasia"
+slug: web-900-fixture
+category: web
+difficulty: easy
+author: "Tim Lab"
+version: 1
+points: 100
+
+description: |
+  Sebuah layanan latihan mengirim respons HTTP yang tersimpan di file artefak.
+  Pesan rahasia tidak diletakkan di body, melainkan di salah satu header respons.
+
+scenario: |
+  Kamu menerima salinan respons dari sebuah endpoint internal. Analisis header
+  respons dan temukan flag yang disisipkan oleh pengembang.
+
+objectives:
+  - Temukan header non-standar pada respons HTTP.
+  - Decode nilai header tersebut untuk memperoleh flag.
+
+topics:
+  - HTTP response headers
+  - Base64 decoding
+tools:
+  - cat
+  - base64
+learning_objectives:
+  - Membaca struktur respons HTTP.
+  - Mengenali encoding Base64 pada nilai header.
+tags:
+  - http
+  - header
+  - encoding
+
+hints:
+  - id: h1
+    text: "Periksa seluruh header respons, bukan hanya status line dan body."
+  - id: h2
+    text: "Header X-Lab-Clue berisi teks yang terlihat seperti Base64. Gunakan base64 -d setelah mengambil nilainya."
+
+flag: "LKS{fixture_only_base64_demo}"
+
+files:
+  - path: public/artifact.txt
+    name: artifact.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: none

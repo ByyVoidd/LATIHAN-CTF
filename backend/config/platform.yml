@@ -1,0 +1,64 @@
+categories:
+  - key: web
+    label: Web Exploitation
+    id_prefix: WEB
+    description: HTTP, autentikasi, otorisasi, input, API, dan keamanan aplikasi web.
+    order: 1
+  - key: forensics
+    label: Digital Forensics
+    id_prefix: FOR
+    description: Artefak file, metadata, arsip, log, jaringan, dan rekonstruksi kejadian.
+    order: 2
+  - key: cryptography
+    label: Cryptography
+    id_prefix: CRY
+    description: Encoding, cipher klasik, XOR, hash, RSA, dan penalaran kriptografis.
+    order: 3
+  - key: reverse-engineering
+    label: Reverse Engineering
+    id_prefix: REV
+    description: Analisis binary, alur program, input validation, dan debugging.
+    order: 4
+  - key: pwn
+    label: Pwn
+    id_prefix: PWN
+    description: Memori, stack, heap, buffer, integer, dan eksploitasi binary.
+    order: 5
+  - key: osint
+    label: OSINT
+    id_prefix: OSI
+    description: Investigasi informasi publik, korelasi bukti, dan rekonstruksi timeline.
+    order: 6
+
+difficulties:
+  easy:
+    label: Easy
+    points: 100
+    per_category: 5
+  medium:
+    label: Medium
+    points: 250
+    per_category: 5
+  hard:
+    label: Hard
+    points: 500
+    per_category: 3
+  expert:
+    label: Expert
+    points: 1000
+    per_category: 2
+
+difficulty_order:
+  - easy
+  - medium
+  - hard
+  - expert
+
+limits:
+  flag_max_length: 200
+  username_min_length: 3
+  username_max_length: 32
+  password_min_length: 10
+  page_size_default: 12
+  page_size_max: 50
+  scoreboard_limit: 100
