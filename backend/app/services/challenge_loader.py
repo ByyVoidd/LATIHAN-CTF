@@ -334,7 +334,11 @@ def load_challenge(challenge_dir: Path, platform: PlatformConfig) -> LoadedChall
         compose_path = _safe_relative_path(challenge_dir, model.lab.compose, required_prefix="lab")
         if not compose_path.is_file():
             raise ChallengeDefinitionError(f"File compose lab tidak ditemukan: {model.lab.compose}")
-        lab_payload: dict[str, Any] | None = {"type": "service", "target": model.lab.target}
+        lab_payload: dict[str, Any] | None = {
+            "type": "service",
+            "target": model.lab.target,
+            "compose": compose_path.relative_to(challenge_dir).as_posix(),
+        }
     else:
         if model.lab.target or model.lab.compose:
             raise ChallengeDefinitionError("Lab bertipe none tidak boleh memiliki target atau compose.")
@@ -422,9 +426,16 @@ def load_all_challenges(challenge_root: Path, platform: PlatformConfig) -> Catal
     return result
 
 
-def check_distribution(challenges: list[LoadedChallenge], platform: PlatformConfig) -> list[str]:
+def check_distribution(
+    challenges: list[LoadedChallenge],
+    platform: PlatformConfig,
+    *,
+    categories: set[str] | None = None,
+) -> list[str]:
     errors: list[str] = []
     for category in platform.sorted_categories:
+        if categories is not None and category.key not in categories:
+            continue
         for difficulty in platform.difficulty_order:
             expected = platform.difficulties[difficulty].per_category
             actual = sum(

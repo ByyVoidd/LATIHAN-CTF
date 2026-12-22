@@ -1,0 +1,28 @@
+LEGACY GUARD LEDGER — ONBOARDING
+================================
+
+Portal audit ledger regional (simulasi).
+
+Demo auditor account
+--------------------
+username: auditor
+password: audit-pass-2027
+
+Public discovery endpoints
+--------------------------
+GET /api/v2/status
+GET /api/v2/openapi.json
+
+Authenticated endpoints (use the sid cookie from POST /api/login)
+-----------------------------------------------------------------
+GET /api/v2/me
+GET /api/ledger/periods
+GET /api/ledger/periods/{period_id}
+GET /api/v1/admin/ledger/export      (legacy admin export)
+GET /api/v2/admin/ledger/export      (new v2 admin export)
+
+Notes
+-----
+- Endpoint v1 dipertahankan untuk kompatibilitas dan memeriksa role admin.
+- API v2 diperkenalkan untuk operasional regional.
+- Dokumentasi OpenAPI v2 adalah sumber kontrak terbaru.

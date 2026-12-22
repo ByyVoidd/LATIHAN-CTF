@@ -29,14 +29,27 @@ def main() -> int:
         action="store_true",
         help="Lewati pemeriksaan distribusi 5/5/3/2 per kategori.",
     )
+    parser.add_argument(
+        "--category",
+        default=None,
+        help="Validasi hanya satu kategori (distribusi diperiksa untuk kategori itu saja).",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
     platform = load_platform_config()
+    categories = None
+    if args.category:
+        if args.category not in platform.category_map:
+            parser.error(f"Kategori tidak dikenal: {args.category}")
+        categories = {args.category}
     challenge_root = (args.challenges_root or settings.resolved_challenge_root).resolve()
 
     result, errors = validate_catalog(
-        challenge_root, platform, allow_incomplete=args.allow_incomplete
+        challenge_root,
+        platform,
+        allow_incomplete=args.allow_incomplete,
+        categories=categories,
     )
 
     print(f"Root katalog : {challenge_root}")

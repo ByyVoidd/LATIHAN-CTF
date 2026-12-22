@@ -22,7 +22,7 @@ Setiap placeholder pada pola mewakili satu header: `method` dari `X-Diag-Method`
 
 1. Pisahkan blok header dan body pada baris kosong pertama.
 2. Ambil nilai ketiga header `X-Diag-*`.
-3. Susun `LKS{headers_tell_the_story}` dari nilai tersebut. Penulisan dilakukan case-sensitive sesuai nilai header.
+3. Susun flag dengan pola `LKS{method_service_region}` memakai nilai header tersebut. Penulisan dilakukan case-sensitive sesuai nilai header.
 4. Bandingkan dengan format flag yang diwajibkan platform.
 
 ## 6. Tools Used

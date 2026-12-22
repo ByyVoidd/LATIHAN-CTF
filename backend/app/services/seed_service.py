@@ -31,17 +31,48 @@ class SeedReport:
     total_files: int = 0
 
 
+def _category_for_error(path: Path, root: Path) -> str | None:
+    try:
+        relative = path.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return None
+    return relative.parts[0] if relative.parts else None
+
+
 def validate_catalog(
     challenge_root: Path,
     platform: PlatformConfig,
     *,
     allow_incomplete: bool = False,
+    categories: set[str] | None = None,
 ) -> tuple[CatalogLoadResult, list[str]]:
+    unknown = sorted((categories or set()) - set(platform.category_map))
+    if unknown:
+        raise CatalogValidationError([f"Kategori tidak dikenal: {', '.join(unknown)}."])
+
     result = load_all_challenges(challenge_root, platform)
-    errors = [f"{path}: {message}" for path, message in result.errors]
-    if not result.errors and not allow_incomplete:
-        errors.extend(check_distribution(result.challenges, platform))
-    return result, errors
+    if categories is None:
+        selected = result.challenges
+        raw_errors = result.errors
+    else:
+        root = challenge_root.resolve()
+        selected = [item for item in result.challenges if item.category in categories]
+        raw_errors = [
+            (path, message)
+            for path, message in result.errors
+            if _category_for_error(path, root) in categories
+        ]
+    errors = [f"{path}: {message}" for path, message in raw_errors]
+    if not raw_errors and not allow_incomplete:
+        errors.extend(check_distribution(selected, platform, categories=categories))
+    filtered = CatalogLoadResult(
+        challenges=selected,
+        errors=raw_errors,
+        duplicate_ids=list(result.duplicate_ids),
+        duplicate_slugs=list(result.duplicate_slugs),
+        duplicate_flags=list(result.duplicate_flags),
+    )
+    return filtered, errors
 
 
 def _apply_challenge_fields(challenge: Challenge, loaded, points: int, flag_hmac: str) -> None:
@@ -117,9 +148,13 @@ def seed_catalog(
     *,
     allow_incomplete: bool = False,
     deactivate_missing: bool | None = None,
+    categories: set[str] | None = None,
 ) -> SeedReport:
     result, errors = validate_catalog(
-        challenge_root, platform, allow_incomplete=allow_incomplete
+        challenge_root,
+        platform,
+        allow_incomplete=allow_incomplete,
+        categories=categories,
     )
     if errors:
         raise CatalogValidationError(errors)
@@ -188,10 +223,13 @@ def seed_catalog(
                 )
             ).all()
             for challenge in others:
-                if challenge.id not in loaded_ids:
-                    challenge.is_active = False
-                    challenge.updated_at = utcnow()
-                    report.deactivated.append(challenge.id)
+                if challenge.id in loaded_ids:
+                    continue
+                if categories is not None and challenge.category not in categories:
+                    continue
+                challenge.is_active = False
+                challenge.updated_at = utcnow()
+                report.deactivated.append(challenge.id)
 
         db.commit()
     except IntegrityError as exc:

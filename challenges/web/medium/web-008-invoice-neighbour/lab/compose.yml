@@ -7,8 +7,6 @@ services:
     image: lks-web-008-invoice-neighbour:local
     container_name: lks-web-008-invoice-neighbour
     restart: "no"
-    ports:
-      - "127.0.0.1:18108:8080"
     environment:
       LAB_FLAG: "${LAB_FLAG:-}"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -25,8 +23,69 @@ services:
     cpus: 0.50
     networks:
       - lab-internal
+  edge:
+    image: python:3.12-alpine
+    container_name: lks-web-008-invoice-neighbour-edge
+    restart: "no"
+    command:
+      - python
+      - -c
+      - |
+        import socket, threading
+        TARGET = ("lab", 8080)
+        def pipe(src, dst):
+            try:
+                while True:
+                    data = src.recv(65536)
+                    if not data:
+                        break
+                    dst.sendall(data)
+            except OSError:
+                pass
+            finally:
+                try:
+                    dst.shutdown(socket.SHUT_WR)
+                except OSError:
+                    pass
+        def handle(client):
+            try:
+                upstream = socket.create_connection(TARGET, timeout=5)
+            except OSError:
+                client.close()
+                return
+            worker = threading.Thread(target=pipe, args=(client, upstream))
+            worker.start()
+            pipe(upstream, client)
+            worker.join(timeout=2)
+            client.close()
+            upstream.close()
+        server = socket.socket()
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind(("0.0.0.0", 8080))
+        server.listen(64)
+        while True:
+            conn, _ = server.accept()
+            threading.Thread(target=handle, args=(conn,), daemon=True).start()
+    ports:
+      - "127.0.0.1:18108:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=1m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 48m
+    pids_limit: 64
+    cpus: 0.25
+    networks:
+      - lab-internal
+      - lab-edge
 networks:
   lab-internal:
     name: lks-web-008-invoice-neighbour-internal
     internal: true
+    driver: bridge
+  lab-edge:
+    name: lks-web-008-invoice-neighbour-edge
     driver: bridge

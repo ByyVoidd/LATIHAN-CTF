@@ -1,0 +1,77 @@
+id: WEB-014
+name: "Guestbook Ghost"
+slug: web-014-guestbook-ghost
+category: web
+difficulty: expert
+author: "Tim Lab LKS CTF"
+version: 1
+points: 1000
+
+description: |
+  Guestbook internal menampilkan pesan peserta melalui JavaScript yang menyisipkan
+  konten ke DOM. Filter hanya menghapus tag script, sedangkan handler event pada
+  elemen HTML lain masih lolos. Operator meninjau guestbook dengan bot admin yang
+  memiliki cookie khusus untuk membaca flag. Analisis alur penyimpanan dan
+  tampilan pesan, susun payload XSS yang berjalan di browser admin, lalu kumpulkan
+  flag yang dieksfiltrasi.
+
+scenario: |
+  Kamu menemukan guestbook internal. Pesan yang dikirim lewat API langsung
+  ditampilkan di halaman guestbook. Bot admin tersedia di host proyek dan akan
+  membuka halaman guestbook dengan cookie admin. Tugasmu adalah membuktikan
+  stored XSS: buat payload yang membaca endpoint flag khusus admin dan mengirim
+  hasilnya ke endpoint kumpul data, jalankan bot, lalu ambil flag dari sana.
+
+objectives:
+  - Periksa source halaman guestbook dan API notes untuk memahami alur render.
+  - Temukan kelemahan filter yang hanya menghapus tag script.
+  - Susun payload HTML/event handler yang dijalankan di browser admin.
+  - Gunakan fetch same-origin untuk membaca /api/admin/flag dan mengirim hasilnya ke /api/collect.
+  - Jalankan admin bot lalu baca hasil eksfiltrasi.
+
+topics:
+  - Cross-Site Scripting
+  - Stored XSS
+  - DOM sink
+  - Event handler injection
+tools:
+  - Browser developer tools
+  - curl
+  - Python
+  - Node.js dan Chrome (admin bot host)
+learning_objectives:
+  - Memahami perbedaan sanitasi tag script dan sanitasi konteks HTML yang benar.
+  - Mengenali DOM XSS melalui innerHTML.
+  - Memanfaatkan same-origin fetch untuk membaca data pengguna lain.
+  - Menyusun payload XSS yang andal untuk browser headless terbatas.
+tags:
+  - xss
+  - stored-xss
+  - dom
+  - bot
+
+hints:
+  - id: h1
+    text: "Buka /guestbook dan periksa script yang memuat /api/notes. Pesan dimasukkan ke halaman memakai innerHTML."
+  - id: h2
+    text: "Server hanya membuang tag <script>...</script>. Elemen lain dengan atribut event seperti onerror masih tersimpan."
+  - id: h3
+    text: "Buat payload <img src=x onerror=...> yang memanggil fetch('/api/admin/flag'), lalu mengirim hasilnya dengan fetch('/api/collect', {method:'POST', ...}) berisi JSON {value: ...}."
+  - id: h4
+    text: "Jalankan node scripts/xss_bot.mjs http://127.0.0.1:18114 setelah mengirim payload ke POST /api/notes, lalu baca hasilnya lewat GET /api/collect."
+
+flag: "LKS{stored_xss_needs_context_aware_output}"
+
+files:
+  - path: public/bot.txt
+    name: bot.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18114
+  compose: lab/compose.yml

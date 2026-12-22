@@ -1,0 +1,75 @@
+id: WEB-015
+name: "Legacy Guard, New Door"
+slug: web-015-legacy-guard-new-door
+category: web
+difficulty: expert
+author: "Tim Lab LKS CTF"
+version: 1
+points: 1000
+
+description: |
+  API ledger memiliki endpoint ekspor lama v1 yang memeriksa role admin, dan
+  endpoint ekspor baru v2 yang ditambahkan untuk kebutuhan operasional. Endpoint
+  v2 memeriksa sesi, header region, dan kunci periode, tetapi tidak memeriksa role.
+  Dokumentasi OpenAPI v2 tersedia publik. Sebagai auditor, telusuri API v2 untuk
+  menemukan pintu baru, kumpulkan header yang dibutuhkan, lalu buka ekspor ledger.
+
+scenario: |
+  Kamu adalah auditor regional dengan akun demo. Kamu tidak boleh mengekspor
+  ledger penuh, dan endpoint v1 menolakmu. Tim pengembang baru saja merilis API
+  v2 dengan dokumentasi OpenAPI. Analisis dokumentasi dan endpoint periode untuk
+  memahami syarat akses ekspor v2, lalu buktikan apakah kontrol otorisasinya
+  konsisten dengan endpoint lama.
+
+objectives:
+  - Login sebagai auditor dan periksa status API v2.
+  - Baca OpenAPI v2 untuk menemukan endpoint ekspor ledger baru.
+  - Pastikan endpoint v1 menolak auditor.
+  - Ambil kunci periode dari endpoint detail periode.
+  - Panggil endpoint ekspor v2 dengan header yang benar dan temukan flag.
+
+topics:
+  - Authorization flaws
+  - Broken access control
+  - API versioning
+  - Information disclosure
+tools:
+  - curl
+  - Python
+  - Browser
+learning_objectives:
+  - Membandingkan kontrol otorisasi antarversi API.
+  - Mengenali endpoint baru yang lupa memeriksa peran.
+  - Memanfaatkan dokumentasi API untuk memetakan permukaan serangan.
+  - Memahami bahwa autentikasi dan header tidak menggantikan pemeriksaan otorisasi.
+tags:
+  - authorization
+  - api
+  - openapi
+  - broken-access-control
+
+hints:
+  - id: h1
+    text: "Login lewat POST /api/login dengan akun auditor. Lalu buka /api/v2/status dan /api/v2/openapi.json."
+  - id: h2
+    text: "OpenAPI v2 mencantumkan /api/v2/admin/ledger/export yang membutuhkan header X-Ledger-Region dan X-Period-Key. Endpoint v1 menolak auditor dengan 403."
+  - id: h3
+    text: "Ambil daftar periode di /api/ledger/periods, lalu buka detail periode aktif /api/ledger/periods/p-2027-q4 untuk mendapatkan access_key."
+  - id: h4
+    text: "Panggil /api/v2/admin/ledger/export dengan cookie sesi, X-Ledger-Region: north, dan X-Period-Key berisi access_key dari detail periode."
+
+flag: "LKS{authorization_must_be_deny_by_default}"
+
+files:
+  - path: public/onboarding.txt
+    name: onboarding.txt
+    content_type: text/plain
+
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+
+lab:
+  type: service
+  target: http://127.0.0.1:18115
+  compose: lab/compose.yml

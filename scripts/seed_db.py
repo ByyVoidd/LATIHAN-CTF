@@ -32,10 +32,20 @@ def main() -> int:
         action="store_true",
         help="Izinkan katalog belum lengkap. Challenge yang hilang tidak dinonaktifkan.",
     )
+    parser.add_argument(
+        "--category",
+        default=None,
+        help="Seed hanya satu kategori (misalnya web). Distribusi dan penonaktifan dibatasi ke kategori itu.",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
     platform = load_platform_config()
+    categories = None
+    if args.category:
+        if args.category not in platform.category_map:
+            parser.error(f"Kategori tidak dikenal: {args.category}")
+        categories = {args.category}
     challenge_root = (args.challenges_root or settings.resolved_challenge_root).resolve()
     database = Database(settings.sqlalchemy_database_url)
 
@@ -47,6 +57,7 @@ def main() -> int:
                 platform,
                 settings.flag_pepper,
                 allow_incomplete=args.allow_incomplete,
+                categories=categories,
             )
     except CatalogValidationError as exc:
         print("Seed gagal:", file=sys.stderr)

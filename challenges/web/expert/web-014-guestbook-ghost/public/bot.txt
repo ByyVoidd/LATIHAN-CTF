@@ -1,0 +1,24 @@
+GUESTBOOK GHOST — ADMIN BOT NOTES
+=================================
+
+The admin bot is a host-side script in this project:
+  scripts/xss_bot.mjs
+
+Run it from the project root after starting the lab:
+  node scripts/xss_bot.mjs http://127.0.0.1:18114
+
+Bot behavior:
+- Uses a fresh headless Chrome profile.
+- Accepts only an http://127.0.0.1:<port> origin with no path or credentials.
+- Blocks requests to any origin other than the challenge origin.
+- Sets a session-only admin cookie for the challenge origin (value is a dummy
+  challenge flag; the real flag stays in the lab service).
+- Opens /guestbook, waits about 3 seconds, then closes.
+- Does not read or expose host browser profiles or environment variables.
+
+Guestbook API:
+- GET  /guestbook        HTML page; notes are rendered with innerHTML.
+- GET  /api/notes        list of stored notes.
+- POST /api/notes        JSON {"text":"..."} to store a note.
+- GET  /api/collect      list values submitted to the collector.
+- POST /api/collect      JSON {"value":"..."} to store one value.
