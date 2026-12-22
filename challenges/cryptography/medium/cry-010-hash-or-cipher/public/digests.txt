@@ -1,0 +1,6 @@
+Evidence digest sheet
+Only one record is a SHA-256 digest.
+record_1: acd5c9169bdd9e30b5e66c90bd0687f4
+record_2: ad01e3a20272140ab1fc90329009b839b52afa6f
+record_3: d8b9323749eb952b8dfe497703705a1e84daef42efa31bab5a71ab461537d232
+record_4: e04641e3e08fedf11adfa50419c8ec994a38eb113fa84751755c5fe7796e14fb2f2b5b78169b324eee49e6e6d787e52c76f63757c1ef42a6a411b9e5e8b33ab7

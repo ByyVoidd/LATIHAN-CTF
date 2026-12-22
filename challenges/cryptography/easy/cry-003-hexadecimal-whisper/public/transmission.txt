@@ -1,0 +1,7 @@
+transmission.txt
+captured: 2026-11-09T03:14:22Z
+analyst_note: the intake tool labelled this value as ciphertext, but every byte
+is represented with two hexadecimal digits and no key was used.
+
+payload_hex:
+656e636f64696e67206973206e6f7420656e6372797074696f6e2e20617564697420746f6b656e3a206c616e7465726e5f3630332e

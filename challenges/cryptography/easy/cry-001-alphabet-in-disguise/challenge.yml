@@ -1,0 +1,51 @@
+id: CRY-001
+name: Alphabet in Disguise
+slug: cry-001-alphabet-in-disguise
+category: cryptography
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: 'Sebuah pesan lapangan diamankan dengan cipher klasik yang menggeser setiap huruf sejauh
+  nilai yang sama. Temukan pergeseran yang tepat, dekripsi ciphertext, lalu susun flag dari kode rapat
+  dan nomor grid yang disebutkan di pesan. Format flag: LKS{caesar_<kode>_<grid>} dengan kode dan angka
+  dalam huruf kecil/desimal.'
+scenario: 'Pos komunikasi channel 04 menangkap satu pesan terenkripsi. Catatan analis menyebut bahwa pesan
+  memakai substitusi klasik dengan pergeseran alfabet yang sama untuk semua huruf. Pesan asli berisi instruksi
+  rapat: kode rapat dan nomor grid. Kedua nilai itu adalah komponen flag.'
+objectives:
+- Mengenali ciphertext Caesar dan mencoba pergeseran alfabet 1-25.
+- Memulihkan pesan asli yang dapat dibaca tanpa bergantung pada tebakan.
+- Mengekstrak kode rapat dan nomor grid untuk menyusun flag.
+topics:
+- Classical cipher
+- Caesar cipher
+- Substitution cipher
+tools:
+- Python
+- Text editor
+learning_objectives:
+- Memahami cara kerja Caesar cipher sebagai substitution cipher sederhana.
+- Terbiasa menguji seluruh kemungkinan shift secara sistematis.
+- Memisahkan bukti ciphertext dari aturan pembentukan flag.
+tags:
+- caesar
+- substitution
+- classical
+hints:
+- id: h1
+  text: Coba semua pergeseran 1 sampai 25 pada ciphertext; tidak perlu menebak satu nilai saja.
+- id: h2
+  text: Pesan asli diawali dengan kata MEETING dan memuat frasa RENDEZVOUS GRID.
+- id: h3
+  text: Ambil kata setelah MEETING CODE dan angka setelah RENDEZVOUS GRID, lalu kecilkan kata tersebut.
+flag: LKS{caesar_amber_47}
+files:
+- path: public/intercept.txt
+  name: intercept.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

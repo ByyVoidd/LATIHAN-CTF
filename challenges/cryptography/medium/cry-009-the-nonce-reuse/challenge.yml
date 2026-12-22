@@ -1,0 +1,50 @@
+id: CRY-009
+name: The Nonce Reuse
+slug: cry-009-the-nonce-reuse
+category: cryptography
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: 'Sebuah stream cipher simulasi memakai kembali pasangan key dan nonce untuk dua pesan ASCII
+  yang sama panjang. Salah satu plaintext diketahui. Jelaskan dan manfaatkan hubungan XOR dua ciphertext
+  untuk memulihkan pesan kedua, lalu ambil token. Format flag: LKS{nonce_reuse_<token>}.'
+scenario: Dalam simulasi offline, layanan pesan memakai keystream SHA-256 berbasis counter. Karena bug
+  implementasi, key dan nonce yang sama dipakai untuk dua pesan. Analis memiliki c1, c2, dan plaintext
+  pesan pertama; pesan kedua memuat token rahasia.
+objectives:
+- Menjelaskan mengapa dua ciphertext dengan keystream sama membocorkan XOR plaintext.
+- Memulihkan plaintext kedua sebagai c1 XOR c2 XOR p1.
+- Mengekstrak token dan memahami dampak nonce reuse.
+topics:
+- Stream cipher
+- Nonce reuse
+- XOR
+tools:
+- Python
+- Text editor
+learning_objectives:
+- Menjelaskan fungsi nonce dan syarat keunikannya pada stream cipher.
+- Menurunkan rumus pemulihan plaintext dari ciphertext yang berbagi keystream.
+- Memahami bahwa nonce reuse merusak kerahasiaan tanpa perlu memecahkan key.
+tags:
+- nonce-reuse
+- stream-cipher
+- xor
+hints:
+- id: h1
+  text: Karena c1 = p1 XOR ks dan c2 = p2 XOR ks, maka c1 XOR c2 = p1 XOR p2.
+- id: h2
+  text: Kalau p1 diketahui, p2 = c1 XOR c2 XOR p1. Semua operasi dilakukan per byte.
+- id: h3
+  text: Hasil p2 berformat ASCII dan memuat 'token=...' sebelum ' is ready.'.
+flag: LKS{nonce_reuse_split_46}
+files:
+- path: public/nonce_case.txt
+  name: nonce_case.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,57 @@
+id: CRY-007
+name: Frequency Evidence
+slug: cry-007-frequency-evidence
+category: cryptography
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: 'Ciphertext panjang memakai monoalphabetic substitution atas alfabet A-Z; spasi dan tanda
+  baca dipertahankan. Gunakan frequency analysis dan pola kata pendek untuk memulihkan pesan, lalu ambil
+  vault phrase. Format flag: LKS{freq_<phrase>} dengan huruf kecil dan tanda hubung menjadi underscore.'
+scenario: Sebuah catatan vault dienkripsi dengan substitution alphabet acak. Tidak ada key digital atau
+  operasi modern; hanya pemetaan satu huruf ke huruf lain. Karena teksnya cukup panjang dan berbahasa
+  Inggris, distribusi huruf serta pola kata memberi cukup bukti untuk memulihkan pesan.
+objectives:
+- Menghitung frekuensi huruf dan membandingkannya dengan distribusi bahasa Inggris.
+- Mengenali kata pendek dan pola berulang untuk menguji pemetaan.
+- Memulihkan kalimat vault phrase dan menyusun flag.
+topics:
+- Classical cryptanalysis
+- Substitution cipher
+- Frequency analysis
+tools:
+- Python
+- Text editor
+- Kertas dan pensil
+learning_objectives:
+- Menerapkan frequency analysis pada monoalphabetic substitution.
+- Menggunakan pola kata dan konteks untuk memecah ambiguitas pemetaan.
+- Menjelaskan mengapa substitusi klasik tidak aman untuk pesan panjang.
+tags:
+- substitution
+- frequency-analysis
+- classical
+hints:
+- id: h1
+  text: Hitung kemunculan setiap huruf ciphertext; huruf paling sering cenderung memetakan ke E, T, A,
+    O, I, atau N.
+- id: h2
+  text: Cari kata tiga huruf berulang dan pola seperti THE, AND, IS, OF. Gunakan pola 'VAULT PHRASE' sebagai
+    jangkar.
+- id: h3
+  text: Vault phrase berformat KATA-KATA-999; setelah dipulihkan, lowercase dan ganti tanda hubung dengan
+    underscore.
+flag: LKS{freq_lantern_cedar_927}
+files:
+- path: public/cipher.txt
+  name: cipher.txt
+  content_type: text/plain
+- path: public/notes.txt
+  name: notes.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

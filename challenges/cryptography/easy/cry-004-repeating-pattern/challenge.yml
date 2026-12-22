@@ -1,0 +1,54 @@
+id: CRY-004
+name: Repeating Pattern
+slug: cry-004-repeating-pattern
+category: cryptography
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: 'Burst radio berupa file biner yang di-XOR dengan satu byte key yang diulang. Plaintext ASCII
+  diketahui diawali marker LOG:. Pulihkan byte key, dekripsi burst, lalu ambil tag. Format flag: LKS{xor_<tag>}.'
+scenario: Setelah demodulasi, burst hanya berisi byte biner yang tampak acak. Catatan demodulator menyatakan
+  payload di-mask dengan single-byte XOR berulang dan plaintext aslinya dimulai dengan LOG:. Gunakan known
+  plaintext itu untuk memulihkan key.
+objectives:
+- Memahami operasi XOR dan sifat self-inverse-nya.
+- Memulihkan single-byte key dari known plaintext crib LOG:.
+- Mendekripsi seluruh burst dan mengekstrak tag.
+topics:
+- XOR cipher
+- Symmetric transformation
+- Known plaintext
+tools:
+- Python
+- xxd
+- Text editor
+learning_objectives:
+- Menjelaskan mengapa ciphertext[i] XOR plaintext[i] mengungkap byte key berulang.
+- Menerapkan XOR untuk mendekripsi data biner.
+- Mengenali keterbatasan XOR satu byte sebagai latihan, bukan enkripsi modern yang aman.
+tags:
+- xor
+- single-byte
+- known-plaintext
+hints:
+- id: h1
+  text: 'Untuk byte pertama: key = ciphertext[0] XOR ord(''L''). Setelah key diketahui, verifikasi empat
+    byte marker LOG:.'
+- id: h2
+  text: XOR-kan setiap byte burst.bin dengan key yang sama untuk memperoleh plaintext ASCII.
+- id: h3
+  text: Plaintext memuat 'tag='; ambil nilai setelahnya sampai titik sebagai bagian flag.
+flag: LKS{xor_noise_4821}
+files:
+- path: public/burst.bin
+  name: burst.bin
+  content_type: application/octet-stream
+- path: public/capture_note.txt
+  name: capture_note.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

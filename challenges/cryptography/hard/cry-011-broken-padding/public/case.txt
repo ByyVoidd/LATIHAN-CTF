@@ -1,0 +1,15 @@
+Vault padding incident - offline evidence
+Ciphertext blocks (16 bytes each, hex):
+IV = 9df725669a9b11cf9bec4eff9cf8a171
+C1 = 4923696b0d00d41366c826471519dfd8
+C2 = b4b16315fc9dc820b880ccfa80bfd469
+
+A legacy vault decrypted a block C with a fixed block permutation D, producing an
+intermediate I = D(C). It then computed P = I XOR prev and checked PKCS#7 padding.
+The endpoint returned only valid or invalid. transcript.json records a recovery
+session in which prev was varied while decrypting the real target block C2.
+Each query names its padding_target (1..16), the chosen prev, the target block,
+and the endpoint response.
+
+Recover D(C2), compute the real plaintext block P2 = D(C2) XOR C1, strip PKCS#7
+padding, extract token=<token>, and form the flag as LKS{padding_<token>}.

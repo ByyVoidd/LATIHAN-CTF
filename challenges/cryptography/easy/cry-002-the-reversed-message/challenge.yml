@@ -1,0 +1,53 @@
+id: CRY-002
+name: The Reversed Message
+slug: cry-002-the-reversed-message
+category: cryptography
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: 'Sebuah pesan tidak disubstitusi hurufnya, melainkan diacak urutannya melalui route transposition:
+  ditulis baris demi baris dalam grid 5 kolom lalu dibaca kolom demi kolom dari bawah ke atas. Pulihkan
+  pesan dan ambil nama gerbang serta waktu yang disebutkan. Format flag: LKS{route_<gerbang>_<waktu>}
+  dalam huruf kecil.'
+scenario: Kurir meninggalkan pesan lapangan tanpa spasi yang ditulis ke dalam grid 7 x 5. Pembaca harus
+  membalik proses pembacaan kolom dari bawah ke atas untuk memperoleh instruksi asli. Instruksi itu menyebut
+  sebuah gerbang dan waktu penantian.
+objectives:
+- Membedakan transposisi urutan karakter dari substitusi huruf.
+- Membalik proses penulisan grid dan pembacaan kolom dari bawah ke atas.
+- Mengekstrak nama gerbang dan waktu dari pesan asli.
+topics:
+- Transposition cipher
+- Route cipher
+- Classical cryptography
+tools:
+- Python
+- Kertas dan pensil
+- Text editor
+learning_objectives:
+- Memahami transposition cipher sebagai perubahan urutan karakter.
+- Merekonstruksi grid berdasarkan dimensi dan arah pembacaan yang diketahui.
+- Membandingkan transposisi dengan substitusi dari sisi mekanisme.
+tags:
+- transposition
+- route-cipher
+- classical
+hints:
+- id: h1
+  text: Jumlah karakter ciphertext sama dengan 7 baris x 5 kolom. Setiap potongan 7 huruf adalah satu
+    kolom.
+- id: h2
+  text: Karena kolom dibaca dari bawah ke atas, balik setiap potongan 7 huruf sebelum mengisinya ke kolom.
+- id: h3
+  text: Setelah baris-baris disusun, pesan diawali HOLD THE dan memuat pola ...GATE UNTIL...CODE.
+flag: LKS{route_north_dawn}
+files:
+- path: public/route_message.txt
+  name: route_message.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

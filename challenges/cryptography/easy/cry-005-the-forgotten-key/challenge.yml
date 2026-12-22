@@ -1,0 +1,52 @@
+id: CRY-005
+name: The Forgotten Key
+slug: cry-005-the-forgotten-key
+category: cryptography
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: 'Sebuah nilai disebut ''encrypted'' oleh manifest lama, padahal tidak ada key maupun nonce.
+  Nilainya hanya melewati beberapa lapisan encoding Base64 dan hexadecimal. Buka semua lapisan untuk menemukan
+  layered word. Format flag: LKS{base64_<word>}.'
+scenario: Legacy export menyimpan satu nilai dalam file teks. Manifest menandainya sebagai data terenkripsi,
+  tetapi tim tidak menemukan key atau algoritma apa pun. Nilai tampak seperti Base64 dan setelah dibuka
+  masih berupa lapisan lain yang dapat dibalik.
+objectives:
+- Mengenali Base64 dan membuka lapisan berulang secara sistematis.
+- Mengenali lapisan hexadecimal setelah Base64 terbuka.
+- Membedakan layered encoding dari enkripsi sebenarnya.
+topics:
+- Base64
+- Layered encoding
+- Encoding vs encryption
+tools:
+- Python
+- base64
+- Text editor
+learning_objectives:
+- Memahami Base64 sebagai encoding tiga byte menjadi empat karakter.
+- Membuka beberapa lapisan encoding tanpa berasumsi ada enkripsi.
+- Menjelaskan bahwa reversibilitas tanpa key menandakan encoding.
+tags:
+- base64
+- hex
+- layered-encoding
+hints:
+- id: h1
+  text: Nilai setelah value= adalah Base64 yang valid; decode ke ASCII terlebih dahulu.
+- id: h2
+  text: Hasil decode pertama ternyata juga Base64. Decode sekali lagi, lalu lihat bahwa hasilnya berupa
+    hex.
+- id: h3
+  text: Setelah hex di-decode sebagai UTF-8, kata setelah 'layered word:' adalah bagian flag.
+flag: LKS{base64_paperkey_51}
+files:
+- path: public/wrapped_blob.txt
+  name: wrapped_blob.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

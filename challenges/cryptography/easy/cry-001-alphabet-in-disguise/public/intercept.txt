@@ -1,0 +1,6 @@
+Intercept log - channel 04
+Analyst note: a classical substitution cipher was used; every letter was moved
+forward by the same shift. Spaces and punctuation were left unchanged.
+
+CIPHERTEXT:
+TLLAPUN JVKL: HTILY. YLUKLGCVBZ NYPK: 47. JVUMPYT IVAO CHSBLZ.

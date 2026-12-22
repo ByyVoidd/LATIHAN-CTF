@@ -1,0 +1,58 @@
+id: CRY-011
+name: Broken Padding
+slug: cry-011-broken-padding
+category: cryptography
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: 'Transcript offline dari endpoint unseal yang membocorkan status valid/tidaknya padding PKCS#7
+  diberikan. Rekonstruksi intermediate block D(C2) dari transcript, hitung plaintext blok target, lepaskan
+  padding, dan ambil token. Format flag: LKS{padding_<token>}.'
+scenario: Sebuah vault latihan memakai blok 16 byte dan PKCS#7 tanpa autentikasi. Endpoint hanya mengembalikan
+  'valid' atau 'invalid' untuk padding. Tidak ada layanan oracle yang berjalan; sebagai gantinya tersedia
+  transcript lengkap dari sesi pengujian terhadap blok target C2. Analis harus membaca bukti tersebut
+  untuk memulihkan plaintext C2.
+objectives:
+- Memahami struktur PKCS#7 dan bagaimana pengecekan padding dapat membocorkan informasi.
+- Memanfaatkan baris valid pada transcript untuk memulihkan D(C2) byte demi byte.
+- Menghitung P2 = D(C2) XOR C1, memvalidasi padding, lalu mengekstrak token.
+topics:
+- Block cipher
+- PKCS#7 padding
+- Padding validation
+tools:
+- Python
+- json
+- Text editor
+learning_objectives:
+- Menjelaskan mengapa error padding yang berbeda dapat menjadi oracle pada mode tanpa autentikasi.
+- Memahami bahwa setiap baris valid memberi hubungan prev[i] XOR I[i] = padding_target.
+- Menekankan pentingnya autentikasi ciphertext dan penanganan error yang seragam.
+tags:
+- padding
+- pkcs7
+- cbc
+- oracle-transcript
+hints:
+- id: h1
+  text: Pada setiap padding_target k, cari tepat satu query valid. Untuk blok valid, byte pada posisi
+    16-k dan sesudahnya bernilai padding k.
+- id: h2
+  text: Untuk posisi idx = 16-k, intermediate[idx] = prev[idx] XOR k. Kumpulkan nilai ini untuk k=1..16.
+- id: h3
+  text: Setelah 16 byte intermediate pulih, XOR dengan C1, buang byte padding terakhir, dan baca token=...
+    dari plaintext.
+flag: LKS{padding_seal7315}
+files:
+- path: public/transcript.json
+  name: transcript.json
+  content_type: application/json
+- path: public/case.txt
+  name: case.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

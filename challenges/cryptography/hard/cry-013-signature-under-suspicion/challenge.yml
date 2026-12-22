@@ -1,0 +1,54 @@
+id: CRY-013
+name: Signature Under Suspicion
+slug: cry-013-signature-under-suspicion
+category: cryptography
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: 'Empat record berisi pesan dan signature RSA diberikan bersama public key. Verifikasi setiap
+  signature dengan skema EMSA-PKCS1-v1_5 dan SHA-256, tentukan record yang sah, lalu ambil release code-nya.
+  Format flag: LKS{signature_<code>} dengan tanda hubung menjadi underscore.'
+scenario: Sebuah bundle rilis berisi empat pesan yang diklaim telah ditandatangani. Dua record mungkin
+  berisi pesan yang diubah setelah ditandatangani, satu signature acak, dan satu benar-benar sah. Analis
+  memiliki public key serta aturan encoding signature.
+objectives:
+- Memahami bahwa verifikasi signature memakai public key, bukan dekripsi rahasia.
+- Membentuk encoded message PKCS#1 v1.5 dengan DigestInfo SHA-256.
+- Membandingkan hasil pow(signature, e, n) dengan digest pesan yang dihitung ulang.
+topics:
+- Digital signature
+- RSA
+- PKCS#1 v1.5
+- Message integrity
+tools:
+- Python
+- hashlib
+- json
+learning_objectives:
+- Membedakan digital signature dari enkripsi dengan public key.
+- Memverifikasi integritas dan autentisitas pesan secara offline.
+- Menjelaskan mengapa perubahan satu bit pesan membatalkan signature lama.
+tags:
+- signature
+- rsa
+- integrity
+- pkcs1
+hints:
+- id: h1
+  text: Untuk setiap record, hitung em = pow(int(signature,16), e, n) lalu ubah ke key_bytes byte big-endian.
+- id: h2
+  text: Bentuk expected = 00 01 FF...(padding)... 00 || digest_info_prefix || SHA256(message). Panjang
+    total harus key_bytes.
+- id: h3
+  text: Hanya satu record yang em-nya sama persis dengan expected. Release code ada di pesan record tersebut.
+flag: LKS{signature_cedar_824}
+files:
+- path: public/bundle.json
+  name: bundle.json
+  content_type: application/json
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

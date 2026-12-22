@@ -1,0 +1,55 @@
+id: CRY-014
+name: The Weak Randomness
+slug: cry-014-the-weak-randomness
+category: cryptography
+difficulty: expert
+author: Tim Lab LKS CTF
+version: 1
+points: 1000
+description: 'Simulasi generator token offline memakai Python random.Random (Mersenne Twister) yang di-seed
+  dengan Unix timestamp dalam jendela 3 jam. Enam token observasi diberikan. Pulihkan seed, prediksi token
+  berikutnya, lalu susun flag: LKS{weak_mt19937_<next_token>}.'
+scenario: Layanan token lama dalam latihan ini tidak memakai CSPRNG. Ia membuat Mersenne Twister dengan
+  seed berupa detik Unix dan menghasilkan token 32-bit per panggilan. Peserta memperoleh enam token dan
+  jendela waktu seed. Tidak ada sistem nyata yang diserang; seluruh data adalah simulasi offline.
+objectives:
+- Mengenali bahwa PRNG deterministik dengan seed berentropi rendah dapat ditebak.
+- Mencari seed timestamp dalam jendela waktu dengan mencocokkan output getrandbits(32).
+- Memprediksi token berikutnya dan menjelaskan mengapa CSPRNG diperlukan.
+topics:
+- Weak randomness
+- PRNG
+- Seed entropy
+- CSPRNG
+tools:
+- Python
+- random
+- datetime
+learning_objectives:
+- Membedakan PRNG non-kriptografis seperti Mersenne Twister dari CSPRNG.
+- Menjelaskan mengapa seed timestamp mudah di-brute-force.
+- Menunjukkan pentingnya entropy dan seed yang tidak dapat diprediksi.
+tags:
+- randomness
+- mt19937
+- seed
+- csprng
+hints:
+- id: h1
+  text: Ubah batas jendela UTC menjadi Unix timestamp detik, lalu coba setiap seed integer di antaranya.
+- id: h2
+  text: Untuk setiap seed, buat random.Random(seed), panggil getrandbits(32) berurutan dan bandingkan
+    dengan enam token observasi.
+- id: h3
+  text: Seed yang cocok unik. Panggil getrandbits(32) sekali lagi pada RNG yang sama setelah enam panggilan
+    untuk memperoleh token berikutnya.
+flag: LKS{weak_mt19937_d23829eb}
+files:
+- path: public/tokens.json
+  name: tokens.json
+  content_type: application/json
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

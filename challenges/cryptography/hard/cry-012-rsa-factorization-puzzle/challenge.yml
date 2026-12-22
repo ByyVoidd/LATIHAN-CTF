@@ -1,0 +1,53 @@
+id: CRY-012
+name: RSA Factorization Puzzle
+slug: cry-012-rsa-factorization-puzzle
+category: cryptography
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: 'Modulus RSA besar menggunakan dua prima yang berdekatan. Manfaatkan Fermat factorization
+  untuk memulihkan p dan q, bangun private exponent, dekripsi token ASCII, lalu susun flag. Format flag:
+  LKS{fermat_<token>} dengan tanda hubung menjadi underscore.'
+scenario: Sebuah kunci RSA dibuat dengan dua prima yang dipilih terlalu berdekatan. Selisih kecil antara
+  p dan q membuat Fermat factorization praktis, meskipun n jauh lebih besar daripada kasus RSA kecil sebelumnya.
+  Setelah faktor ditemukan, dekripsi c menjadi token ASCII.
+objectives:
+- Mengerti kondisi yang membuat Fermat factorization efisien.
+- Menjalankan pencarian a^2 - n = b^2 untuk memperoleh p dan q.
+- Merekonstruksi private key RSA dan memulihkan token ASCII.
+topics:
+- RSA
+- Fermat factorization
+- Mathematical weakness
+tools:
+- Python
+- math.isqrt
+- Text editor
+learning_objectives:
+- Menjelaskan mengapa prima yang berdekatan merupakan kelemahan implementasi RSA.
+- Menerapkan Fermat factorization untuk mendapatkan faktor modulus.
+- Menghitung ulang enkripsi untuk memvalidasi hasil dekripsi.
+tags:
+- rsa
+- fermat
+- factorization
+hints:
+- id: h1
+  text: Mulai dari a = ceil(sqrt(n)); hitung b^2 = a^2 - n. Jika b^2 kuadrat sempurna, p=a-b dan q=a+b.
+- id: h2
+  text: Jika belum sempurna, naikkan a satu per satu. Dengan selisih prima yang kecil, iterasi yang dibutuhkan
+    tidak banyak.
+- id: h3
+  text: Token hasil dekripsi berformat factor-key-9999. Ganti tanda hubung dengan underscore untuk membentuk
+    flag.
+flag: LKS{fermat_factor_key_9307}
+files:
+- path: public/modulus.txt
+  name: modulus.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

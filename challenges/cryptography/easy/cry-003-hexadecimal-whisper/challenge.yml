@@ -1,0 +1,51 @@
+id: CRY-003
+name: Hexadecimal Whisper
+slug: cry-003-hexadecimal-whisper
+category: cryptography
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: 'Sebuah payload terlihat seperti ciphertext, tetapi ternyata hanya representasi heksadesimal
+  dari teks biasa. Decode payload untuk menemukan audit token. Format flag: LKS{hex_<token>}.'
+scenario: Pipeline intake menandai payload sebagai 'ciphertext' hanya karena bentuknya tidak langsung
+  terbaca. Tidak ada key, nonce, atau operasi kriptografi yang terlibat. Analis perlu mengenali encoding
+  yang dipakai dan membaca pesan aslinya.
+objectives:
+- Mengenali string heksadesimal dan mengubahnya kembali menjadi byte.
+- Membedakan encoding dari enkripsi berdasarkan tidak adanya key dan reversibilitas.
+- Mengekstrak audit token dari teks hasil decode.
+topics:
+- Encoding
+- Hexadecimal
+- Encoding vs encryption
+tools:
+- Python
+- xxd
+- Text editor
+learning_objectives:
+- Memahami bahwa hexadecimal adalah representasi data, bukan enkripsi.
+- Terbiasa melakukan decode bytes.fromhex tanpa bergantung pada tools khusus.
+- Menjelaskan mengapa encoding tidak membutuhkan key rahasia.
+tags:
+- hex
+- encoding
+- not-encryption
+hints:
+- id: h1
+  text: Setiap dua karakter hex mewakili satu byte. Coba bytes.fromhex() lalu decode sebagai UTF-8.
+- id: h2
+  text: Payload hasil decode berisi kalimat yang menegaskan encoding bukan encryption dan menyebut audit
+    token.
+- id: h3
+  text: Token berada setelah 'audit token:' dan diakhiri titik.
+flag: LKS{hex_lantern_603}
+files:
+- path: public/transmission.txt
+  name: transmission.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,5 @@
+Frequency evidence sheet
+Cipher type: monoalphabetic substitution over A-Z only.
+Spaces, punctuation, and digits in cipher.txt are unchanged from the plaintext.
+The plaintext is ordinary English. Use frequency analysis and short-word patterns.
+The sentence containing 'VAULT PHRASE' names the token.

@@ -1,0 +1,57 @@
+id: CRY-006
+name: Repeating Key
+slug: cry-006-repeating-key
+category: cryptography
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: 'Ciphertext biner di-XOR dengan key yang diulang, tetapi panjang key tidak disebutkan secara
+  pasti (antara 4 dan 10 byte). Known plaintext prefix INCIDENT REPORT: tersedia di awal. Pulihkan key,
+  dekripsi pesan, lalu ambil recovery phrase. Format flag: LKS{xor_repeat_<phrase>} dengan tanda hubung
+  diganti underscore.'
+scenario: Channel SITREP menggunakan repeating-key XOR sederhana. Brief lapangan mengetahui bahwa setiap
+  pesan dimulai dengan header INCIDENT REPORT:, dan panjang key berada di kisaran 4-10 byte. Pesan asli
+  memuat recovery phrase untuk sebuah relay.
+objectives:
+- Memanfaatkan known plaintext prefix untuk memulihkan kandidat key berulang.
+- Menguji setiap kemungkinan panjang key secara sistematis.
+- Memvalidasi hasil dekripsi dan mengekstrak recovery phrase.
+topics:
+- Repeating-key XOR
+- Known plaintext
+- Symmetric transformation
+tools:
+- Python
+- xxd
+- Text editor
+learning_objectives:
+- Memahami mengapa repeating-key XOR rentan terhadap known plaintext.
+- Menentukan panjang key dengan mencocokkan byte crib secara berulang.
+- Memeriksa apakah hasil dekripsi seluruhnya printable dan sesuai format pesan.
+tags:
+- xor
+- repeating-key
+- known-plaintext
+hints:
+- id: h1
+  text: Untuk setiap panjang L (4-10), byte key di posisi i adalah ciphertext[i] XOR prefix[i] untuk i
+    < L.
+- id: h2
+  text: Pakai key kandidat berulang ke seluruh prefix; hanya panjang yang benar yang menghasilkan kembali
+    INCIDENT REPORT:.
+- id: h3
+  text: Setelah dekripsi valid, cari 'recovery phrase=' dan ambil nilainya sampai titik.
+flag: LKS{xor_repeat_orbit_318}
+files:
+- path: public/cipher.bin
+  name: cipher.bin
+  content_type: application/octet-stream
+- path: public/brief.txt
+  name: brief.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

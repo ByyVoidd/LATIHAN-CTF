@@ -1,0 +1,50 @@
+id: CRY-008
+name: RSA Public Clue
+slug: cry-008-rsa-public-clue
+category: cryptography
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: 'Parameter RSA kecil sengaja dibuat untuk pembelajaran: modulus n dapat difaktorkan, lalu
+  private exponent d dan plaintext integer m dipulihkan. m adalah bilangan enam digit. Format flag: LKS{rsa_clue_<m>}.'
+scenario: Sebuah envelope pelatihan menyimpan n, e, dan c RSA. Karena ini simulasi edukasional, kedua
+  primanya cukup kecil untuk dicari dengan faktorisasi dasar. Setelah p dan q ditemukan, hitung phi, d,
+  lalu dekripsi c menjadi integer m.
+objectives:
+- Memahami hubungan n = p*q dan phi = (p-1)(q-1) pada RSA.
+- Memfaktorkan modulus kecil dan menghitung private exponent d.
+- Melakukan dekripsi RSA dengan modular exponentiation dan memvalidasi hasil.
+topics:
+- RSA
+- Modular arithmetic
+- Public-key cryptography
+tools:
+- Python
+- Kalkulator
+- Text editor
+learning_objectives:
+- Menjelaskan mengapa keamanan RSA bergantung pada sulitnya faktorisasi n.
+- Menghitung d = e^-1 mod phi dan mendekripsi c = m^e mod n.
+- Memahami mengapa parameter kecil hanya untuk latihan dan tidak aman di produksi.
+tags:
+- rsa
+- factorization
+- educational
+hints:
+- id: h1
+  text: Cari faktor n dengan trial division sampai akar kuadrat n; n di sini hanya sekitar 2 miliar.
+- id: h2
+  text: Setelah p dan q ditemukan, hitung phi=(p-1)(q-1), lalu d=pow(e, -1, phi).
+- id: h3
+  text: Dekripsi m=pow(c, d, n). Pastikan pow(m, e, n)==c sebelum menyusun flag.
+flag: LKS{rsa_clue_482917}
+files:
+- path: public/rsa_case.txt
+  name: rsa_case.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

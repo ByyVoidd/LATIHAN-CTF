@@ -1,0 +1,8 @@
+RSA public clue - training envelope
+The modulus was generated from two small primes for classroom analysis.
+n = 2001290189
+e = 65537
+c = 516221790
+
+The decrypted integer m is a six-digit number. The flag is formed as
+LKS{rsa_clue_<m>} using that recovered decimal integer.

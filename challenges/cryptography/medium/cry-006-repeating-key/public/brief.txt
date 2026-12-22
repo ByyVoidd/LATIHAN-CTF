@@ -1,0 +1,5 @@
+Repeating-key XOR brief
+Ciphertext file: cipher.bin
+Known plaintext prefix at offset 0: INCIDENT REPORT:
+The repeating key length is between 4 and 10 bytes.
+The decrypted message contains a recovery phrase after 'recovery phrase='.

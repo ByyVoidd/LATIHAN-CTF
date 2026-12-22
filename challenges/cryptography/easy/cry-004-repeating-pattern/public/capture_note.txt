@@ -1,0 +1,4 @@
+Demodulated burst note
+The payload was masked with a single-byte XOR key (0-255) repeated over every byte.
+The original ASCII plaintext begins with the marker LOG:.
+Recover the tag after 'tag=' and use it in the flag.

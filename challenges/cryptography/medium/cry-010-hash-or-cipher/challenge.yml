@@ -1,0 +1,55 @@
+id: CRY-010
+name: Hash or Cipher?
+slug: cry-010-hash-or-cipher
+category: cryptography
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: 'Empat digest dengan panjang berbeda dan lima kandidat string diberikan. Identifikasi record
+  SHA-256 berdasarkan panjang digest, lalu temukan kandidat yang hash SHA-256-nya cocok. Format flag:
+  LKS{hash_sha256_<kandidat>}.'
+scenario: Tim audit menyimpan empat nilai hash dari algoritma berbeda dan satu daftar kandidat token.
+  Hanya satu record yang merupakan SHA-256, dan hanya satu kandidat yang menghasilkan digest tersebut.
+  Tentukan keduanya tanpa menganggap hash sebagai enkripsi.
+objectives:
+- Mengidentifikasi keluarga hash dari panjang digest.
+- Membedakan hashing satu arah dari enkripsi yang dapat didekripsi.
+- Mencocokkan kandidat dengan menghitung SHA-256 secara langsung.
+topics:
+- Hash functions
+- SHA-256
+- Hash identification
+tools:
+- Python
+- hashlib
+- Text editor
+learning_objectives:
+- Mengenali panjang digest MD5, SHA-1, SHA-256, dan SHA-512.
+- Memahami bahwa hash tidak dapat dibalik dan diverifikasi dengan menghitung ulang.
+- Menggunakan hashlib untuk menguji kandidat secara offline.
+tags:
+- hash
+- sha256
+- identification
+hints:
+- id: h1
+  text: 'Panjang digest dalam karakter hex: MD5 32, SHA-1 40, SHA-256 64, SHA-512 128.'
+- id: h2
+  text: Ambil record dengan 64 karakter hex, lalu hitung hashlib.sha256(kandidat.encode()).hexdigest()
+    untuk setiap kandidat.
+- id: h3
+  text: Kandidat yang cocok berbentuk kata_huruf kecil_angka dan menjadi bagian akhir flag.
+flag: LKS{hash_sha256_amber_410}
+files:
+- path: public/digests.txt
+  name: digests.txt
+  content_type: text/plain
+- path: public/candidates.txt
+  name: candidates.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,17 @@
+{
+  "stage1_rsa": {
+    "n": "115295609323966913603903",
+    "e": 65537,
+    "c": "87831143033382458179131"
+  },
+  "stage2_stream": {
+    "seed_encoding": "8-byte ASCII big-endian integer recovered from RSA",
+    "kdf": "sha256(seed || counter_be32), counter starts at 0; concatenate blocks and truncate",
+    "ciphertext_hex": "093457dfa49109b53323e2f2c48e29bf531c418cd4bc733cde274eebede0ccc04ca0818abd1639deb7dd5075162acfbe9aa9eba1e507f08d75d4dbd274b2fb27f28a8fb69ee87c559c22"
+  },
+  "stage3_commitment": {
+    "hash": "sha256",
+    "formula": "sha256(seed + b'|' + token)",
+    "digest": "831d8cd0a82367f62a73aee67efb93c53a478cb6818d25519cc99056c1841c26"
+  }
+}

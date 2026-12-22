@@ -1,0 +1,6 @@
+Candidate token strings (exactly one matches the SHA-256 digest):
+alpha_100
+amber_410
+cedar_220
+delta_330
+ember_540

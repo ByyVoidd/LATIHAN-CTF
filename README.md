@@ -8,7 +8,8 @@ Platform latihan Capture The Flag lokal untuk persiapan LKS SMK bidang Cyber Sec
 - **Phase 2 — Core platform:** selesai dan teruji.
 - **Phase 3A — Web Exploitation:** selesai — 15 challenge (5 Easy, 5 Medium, 3 Hard, 2 Expert), termasuk 10 lab Docker terisolasi, verifier otomatis, dokumentasi, dan pengujian.
 - **Phase 3B — Digital Forensics:** selesai — 15 challenge statis berbasis artefak (5 Easy, 5 Medium, 3 Hard, 2 Expert), tanpa lab Docker, dengan metadata lengkap, hint bertahap, writeup, verifier otomatis, dokumentasi, dan pengujian.
-- **Phase 3C–3F:** kategori lain belum dimulai.
+- **Phase 3C — Cryptography:** selesai — 15 challenge statis (5 Easy, 5 Medium, 3 Hard, 2 Expert) mencakup cipher klasik, encoding, XOR, RSA, nonce reuse, hash, padding, signature, weak PRNG, dan rantai kriptografis, dengan metadata lengkap, hint bertahap, writeup, verifier otomatis, dokumentasi, dan pengujian.
+- **Phase 3D–3F:** kategori lain belum dimulai.
 
 Phase 2 mencakup backend FastAPI, database SQLite dengan migrasi Alembic, autentikasi lokal, API challenge, validasi flag, hint bertahap, file download, review setelah solved, dashboard, scoreboard, dan frontend React untuk seluruh alur inti.
 
@@ -22,7 +23,7 @@ Phase 2 mencakup backend FastAPI, database SQLite dengan migrasi Alembic, autent
 - Challenge berbasis folder: `challenge.yml`, artefak publik, writeup, dan `verify.py`.
 - Skor default: Easy 100, Medium 250, Hard 500, Expert 1000. Total 90 challenge = 31.500 poin.
 
-Rancangan lengkap ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Dokumentasi Web Exploitation ada di [docs/WEB_EXPLOITATION.md](docs/WEB_EXPLOITATION.md), dan dokumentasi Digital Forensics ada di [docs/DIGITAL_FORENSICS.md](docs/DIGITAL_FORENSICS.md).
+Rancangan lengkap ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Dokumentasi Web Exploitation ada di [docs/WEB_EXPLOITATION.md](docs/WEB_EXPLOITATION.md), dokumentasi Digital Forensics ada di [docs/DIGITAL_FORENSICS.md](docs/DIGITAL_FORENSICS.md), dan dokumentasi Cryptography ada di [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md).
 
 ## Struktur proyek
 
@@ -33,16 +34,17 @@ CTF-lab2027/
 │   ├── app/                 # API, service, model, schema
 │   ├── config/platform.yml  # kategori, difficulty, poin, batas
 │   ├── migrations/          # Alembic
-│   ├── tests/               # 35 tes backend + fixture WEB-900
+│   ├── tests/               # 42 tes backend + fixture WEB-900
 │   └── pyproject.toml
 ├── challenges/
 │   ├── web/                 # 15 challenge Web Exploitation (Phase 3A)
-│   └── forensics/           # 15 challenge Digital Forensics (Phase 3B)
+│   ├── forensics/           # 15 challenge Digital Forensics (Phase 3B)
+│   └── cryptography/        # 15 challenge Cryptography (Phase 3C)
 ├── infrastructure/          # disiapkan untuk Phase 4–5
 ├── scripts/
 │   ├── migrate.py
 │   ├── validate_challenges.py
-│   ├── seed_db.py           # mendukung --category web / forensics
+│   ├── seed_db.py           # mendukung --category web / forensics / cryptography
 │   ├── lab_manager.py       # start/stop/status/logs/check lab Docker
 │   ├── verify_challenges.py # verifier utama per kategori (default: web)
 │   └── xss_bot.mjs          # admin bot terbatas untuk WEB-014
@@ -50,7 +52,8 @@ CTF-lab2027/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── WEB_EXPLOITATION.md
-│   └── DIGITAL_FORENSICS.md
+│   ├── DIGITAL_FORENSICS.md
+│   └── CRYPTOGRAPHY.md
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -73,10 +76,11 @@ cp .env.example .env
 .venv/Scripts/python scripts/migrate.py
 .venv/Scripts/python scripts/seed_db.py --category web
 .venv/Scripts/python scripts/seed_db.py --category forensics
+.venv/Scripts/python scripts/seed_db.py --category cryptography
 .venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-`seed_db.py --category <kategori>` hanya mem-validasi dan menonaktifkan challenge pada kategori yang dipilih, tanpa membutuhkan kategori lain. Seed bersifat idempoten: seed ulang tidak membuat duplikat dan tidak menghapus progres pengguna, termasuk saat seed `--category forensics` dijalankan setelah kategori Web ter-seed. Untuk fixture pengujian lama, gunakan `--challenges-root backend/tests/fixtures/challenges --allow-incomplete`; E2E saat ini memakai katalog Web asli (`WEB-002`). Challenge Digital Forensics tidak memerlukan Docker dan dapat diunduh langsung dari halaman challenge.
+`seed_db.py --category <kategori>` hanya mem-validasi dan menonaktifkan challenge pada kategori yang dipilih, tanpa membutuhkan kategori lain. Seed bersifat idempoten: seed ulang tidak membuat duplikat dan tidak menghapus progres pengguna, termasuk saat seed `--category forensics` atau `--category cryptography` dijalankan setelah kategori lain ter-seed. Untuk fixture pengujian lama, gunakan `--challenges-root backend/tests/fixtures/challenges --allow-incomplete`; E2E saat ini memakai katalog Web asli (`WEB-002`). Challenge Digital Forensics dan Cryptography tidak memerlukan Docker dan dapat diunduh langsung dari halaman challenge.
 
 ### 2. Frontend
 
@@ -116,6 +120,9 @@ Lab hanya bind ke loopback dan tidak memberikan akses internet, Docker socket, a
 # Validasi katalog Digital Forensics
 .venv/Scripts/python scripts/validate_challenges.py --category forensics
 
+# Validasi katalog Cryptography
+.venv/Scripts/python scripts/validate_challenges.py --category cryptography
+
 # Pemeriksaan statis + verifier Web + lab yang sudah aktif
 .venv/Scripts/python scripts/verify_challenges.py
 
@@ -124,6 +131,9 @@ Lab hanya bind ke loopback dan tidak memberikan akses internet, Docker socket, a
 
 # Pemeriksaan lengkap Digital Forensics (15 challenge statis tanpa Docker)
 .venv/Scripts/python scripts/verify_challenges.py --category forensics
+
+# Pemeriksaan lengkap Cryptography (15 challenge statis tanpa Docker)
+.venv/Scripts/python scripts/verify_challenges.py --category cryptography
 ```
 
 Verifier per challenge juga dapat dijalankan langsung, misalnya:
@@ -131,6 +141,7 @@ Verifier per challenge juga dapat dijalankan langsung, misalnya:
 ```bash
 .venv/Scripts/python challenges/web/easy/web-002-header-trio/solution/verify.py
 .venv/Scripts/python challenges/forensics/easy/for-001-double-identity/solution/verify.py
+.venv/Scripts/python challenges/cryptography/easy/cry-001-alphabet-in-disguise/solution/verify.py
 ```
 
 Untuk challenge lab, jalankan lab terkait terlebih dahulu. Verifier tidak mencetak flag di laporan utama dan mengembalikan exit code `0` hanya bila verifikasi berhasil.
@@ -138,7 +149,7 @@ Untuk challenge lab, jalankan lab terkait terlebih dahulu. Verifier tidak mencet
 ## Pengujian
 
 ```bash
-# Backend: 35 tes
+# Backend: 42 tes
 cd backend
 ../.venv/Scripts/python -m pytest
 
@@ -155,7 +166,7 @@ npm run test:e2e
 
 Status pengujian Phase 3A:
 
-- Backend: 29 tes lulus pada saat penyelesaian Phase 3A (total saat ini 35 tes termasuk Phase 3B).
+- Backend: 29 tes lulus pada saat penyelesaian Phase 3A (total saat ini 42 tes termasuk Phase 3B dan 3C).
 - Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
 - E2E Chrome headless: 3 skenario lulus (register, login, download, hint 1–2, submit salah/benar, review, dashboard, scoreboard, guest, mobile).
 - Katalog Web: 15 challenge valid, distribusi 5/5/3/2.
@@ -167,9 +178,19 @@ Status pengujian Phase 3B:
 - Katalog Digital Forensics: 15 challenge valid, distribusi 5/5/3/2, total 5.250 poin, 42 artefak publik, 45 hint.
 - `verify_challenges.py --category forensics`: 10 PASS pemeriksaan statis, 15 PASS verifier, 0 FAIL, 0 SKIP.
 - Seed `--category forensics` dua kali: seed pertama membuat 15 challenge, seed ulang idempoten; challenge Web, 2 user, dan 2 solve lama tetap utuh.
-- Backend: 35 tes lulus (29 tes lama + 6 tes Phase 3B).
+- Backend: 35 tes lulus pada saat penyelesaian Phase 3B (29 tes lama + 6 tes Phase 3B).
 - Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
 - Regresi Web: `validate_challenges.py --category web` dan `verify_challenges.py` default tetap lulus (5 verifier statis PASS, 10 lab SKIP tanpa `--with-labs`).
+
+Status pengujian Phase 3C:
+
+- Katalog Cryptography: 15 challenge valid, distribusi 5/5/3/2, total 5.250 poin, 21 artefak publik, 45 hint.
+- `verify_challenges.py --category cryptography`: 10 PASS pemeriksaan statis, 15 PASS verifier, 0 FAIL, 0 SKIP, Docker lab 0/0.
+- Seluruh 15 verifier juga diuji menolak artefak yang diubah dan tidak mencetak flag pada kondisi tersebut.
+- Seed `--category cryptography` dua kali: seed pertama membuat 15 challenge, seed ulang memperbarui 15 challenge tanpa duplikat; data Web, Forensics, pengguna, dan solve lama tetap utuh.
+- Backend: 42 tes lulus (35 tes lama + 7 tes Phase 3C).
+- Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
+- Regresi Web: 5 verifier statis PASS, 10 lab SKIP tanpa `--with-labs`; regresi Forensics: 15 PASS, 0 FAIL, 0 SKIP.
 
 ## Catatan keamanan
 
@@ -181,6 +202,6 @@ Status pengujian Phase 3B:
 
 ## Langkah berikutnya
 
-1. **Phase 3C–3F:** Cryptography, Reverse Engineering, Pwn, OSINT (15 challenge per kategori).
+1. **Phase 3D–3F:** Reverse Engineering, Pwn, OSINT (15 challenge per kategori).
 2. **Phase 4:** seed 90 challenge, integrasi penuh, ekspansi lab manager.
 3. **Phase 5:** QA keamanan/fungsi, Docker Compose platform, dokumentasi final.

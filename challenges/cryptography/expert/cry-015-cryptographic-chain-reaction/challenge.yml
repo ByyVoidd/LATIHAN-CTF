@@ -1,0 +1,59 @@
+id: CRY-015
+name: Cryptographic Chain Reaction
+slug: cry-015-cryptographic-chain-reaction
+category: cryptography
+difficulty: expert
+author: Tim Lab LKS CTF
+version: 1
+points: 1000
+description: 'Satu envelope menggabungkan tiga tahap: RSA dengan faktor kecil, KDF SHA-256 berbasis counter
+  yang menghasilkan keystream XOR, dan commitment SHA-256 untuk verifikasi. Pulihkan seed, dekripsi token,
+  verifikasi commitment, lalu susun flag: LKS{chain_<token>} dengan tanda hubung menjadi underscore.'
+scenario: Sebuah rilis latihan dibungkus rantai kriptografis. Tahap pertama adalah RSA dengan satu faktor
+  kecil yang menghasilkan seed 8-byte ASCII. Seed dipakai untuk membangun keystream SHA-256 dan mendekripsi
+  pesan bertoken. Commitment SHA-256 memastikan seed dan token yang dipulihkan benar sebelum flag dikirim.
+objectives:
+- Memulihkan seed dengan memfaktorkan modulus RSA yang memiliki faktor kecil.
+- Menggunakan seed sebagai input KDF SHA-256 untuk membangun keystream XOR.
+- Mendekripsi token dan memverifikasi commitment SHA-256 sebelum menyusun flag.
+topics:
+- RSA
+- SHA-256 KDF
+- XOR stream
+- Commitment
+tools:
+- Python
+- hashlib
+- Text editor
+learning_objectives:
+- Menghubungkan kelemahan RSA, derivasi keystream dari hash, dan verifikasi integritas.
+- Memahami bahwa hash berfungsi sebagai KDF/commitment, bukan enkripsi yang dapat dibalik.
+- Menguji hipotesis tiap tahap sebelum melanjutkan ke tahap berikutnya.
+tags:
+- multi-stage
+- rsa
+- kdf
+- commitment
+hints:
+- id: h1
+  text: 'Faktorkan n dengan trial division: salah satu faktornya kecil (sekitar 100 ribu). Dari p dan
+    q, hitung phi lalu d.'
+- id: h2
+  text: Decrypt c menjadi integer; ubah ke 8 byte big-endian. Byte-nya adalah seed ASCII yang dipakai
+    di stage 2.
+- id: h3
+  text: Keystream = sha256(seed || counter_be32) untuk counter 0,1,...; XOR dengan ciphertext. Token ada
+    di antara TOKEN= dan titik koma, lalu cek commitment sha256(seed + b'|' + token).
+flag: LKS{chain_cascade_9184}
+files:
+- path: public/case_bundle.json
+  name: case_bundle.json
+  content_type: application/json
+- path: public/brief.txt
+  name: brief.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

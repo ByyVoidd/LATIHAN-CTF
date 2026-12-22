@@ -1,0 +1,10 @@
+Stream cipher reuse exercise (offline simulation, educational only)
+Keystream block: SHA256(key || nonce || counter_be32), truncated to message length.
+The same key and nonce were accidentally used for both messages.
+Both plaintexts are ASCII and have equal length.
+
+c1_hex = 4a14592246b6f6c61548f5d2eef94bb193b4fd366f925ede55dd0a0dd205fbed7d95b91b543cfca7
+c2_hex = 51105d3e47b2fbd71548f0d0f3f05be48bbef2736cce44c04dd110338850bea46fc1eb4e0768b5a7
+known_plaintext_1 = TRANSMIT: scheduled maintenance at 0200.
+
+The second message contains token=<token>. The flag is LKS{nonce_reuse_<token>}.

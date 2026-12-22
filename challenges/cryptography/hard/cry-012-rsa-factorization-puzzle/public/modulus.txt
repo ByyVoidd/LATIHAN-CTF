@@ -1,0 +1,8 @@
+RSA factorization puzzle
+The two primes were generated with a relatively small gap between them.
+n = 1461501637373438226307394107632651385070862545189
+e = 65537
+c = 175372571642117520853745891783641704829700381225
+
+The decrypted message is an ASCII token of the form word-word-digits.
+Form the flag as LKS{fermat_<token>} with hyphens replaced by underscores.

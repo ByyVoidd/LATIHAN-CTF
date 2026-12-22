@@ -1,0 +1,10 @@
+Cryptographic chain reaction - training envelope
+
+Stage 1: The RSA modulus has one intentionally small prime factor. Factor n,
+rebuild the private exponent, and decrypt c. Convert the decrypted integer to
+exactly 8 bytes using big-endian order to obtain the ASCII seed.
+Stage 2: Build the keystream with SHA-256(seed || counter_be32), starting at
+counter 0 as specified in the JSON. Concatenate the digest blocks and truncate
+to the ciphertext length, then XOR the ciphertext bytes with the keystream.
+Stage 3: The plaintext names TOKEN=<token>. Check the SHA-256 commitment in the
+JSON. Form the flag as LKS{chain_<token>} with hyphens replaced by underscores.

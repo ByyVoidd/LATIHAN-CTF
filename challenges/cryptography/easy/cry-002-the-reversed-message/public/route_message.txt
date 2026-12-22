@@ -1,0 +1,7 @@
+Field transmission - route transposition
+The plaintext was stripped of spaces, padded with X if needed, written row by row
+into a grid of 5 columns, then read column by column from bottom to top.
+Grid: 7 rows x 5 columns. Plaintext length: 35 letters.
+
+CIPHERTEXT:
+ICLETHHLODUHEOVDANGNLEEWTAODRSNITRT
