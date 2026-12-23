@@ -9,8 +9,8 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $BackendDir = Join-Path $Root 'backend'
 $Python = Join-Path $Root '.venv\Scripts\python.exe'
 $EnvFile = Join-Path $Root '.env'
-$HealthUrl = 'http://127.0.0.1:8000/api/health'
-$Port = 8000
+$HealthUrl = 'http://127.0.0.1:8001/api/health'
+$Port = 8001
 
 function Fail([string]$Message) {
     Write-Host "[ERROR] $Message" -ForegroundColor Red
@@ -54,8 +54,8 @@ $cfgParts = (($cfgOutput | Out-String).Trim()).Split('|')
 if ($cfgParts.Count -lt 3) {
     Fail "Tidak dapat membaca konfigurasi backend dari .env."
 }
-if ($cfgParts[0] -ne '127.0.0.1' -or $cfgParts[1] -ne '8000') {
-    Fail "APP_HOST/APP_PORT harus 127.0.0.1:8000 agar sesuai proxy Vite di frontend/vite.config.ts."
+if ($cfgParts[0] -ne '127.0.0.1' -or $cfgParts[1] -ne '8001') {
+    Fail "APP_HOST/APP_PORT harus 127.0.0.1:8001 agar sesuai proxy Vite di frontend/vite.config.ts."
 }
 
 $dbOutput = & $Python -c "import sys; sys.path.insert(0, 'backend'); from app.core.config import get_settings; from sqlalchemy import create_engine, inspect, text; s=get_settings(); e=create_engine(s.sqlalchemy_database_url); tables=inspect(e).get_table_names(); ok=('alembic_version' in tables and 'challenges' in tables); n=e.connect().execute(text('select count(*) from challenges')).scalar() if ok else 0; print(('migrated' if ok else 'unmigrated') + ' ' + str(n)); e.dispose()" 2>&1
@@ -69,20 +69,20 @@ if ($dbText -notmatch '^migrated\s+[1-9]') {
 
 $existingHealth = Get-BackendHealth
 if ($null -ne $existingHealth -and $existingHealth.status -eq 'ok') {
-    Write-Host "[OK] Backend sudah berjalan di http://127.0.0.1:8000 (database=$($existingHealth.database), challenges_active=$($existingHealth.challenges_active))." -ForegroundColor Green
+    Write-Host "[OK] Backend sudah berjalan di http://127.0.0.1:8001 (database=$($existingHealth.database), challenges_active=$($existingHealth.challenges_active))." -ForegroundColor Green
     exit 0
 }
 if (Test-ListeningPort $Port) {
-    Fail "Port 8000 sudah dipakai proses lain. Hentikan proses tersebut atau jalankan scripts\stop-platform.ps1."
+    Fail "Port 8001 sudah dipakai proses lain. Hentikan proses tersebut atau jalankan scripts\stop-platform.ps1."
 }
 
-$uvicornArgs = @('-m', 'uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', '8000')
+$uvicornArgs = @('-m', 'uvicorn', 'app.main:app', '--app-dir', 'backend', '--host', '127.0.0.1', '--port', '8001')
 if ($Reload) {
     $uvicornArgs += '--reload'
 }
 
 if (-not $Background) {
-    Write-Host "[INFO] Menjalankan backend di foreground pada http://127.0.0.1:8000. Tekan Ctrl+C untuk berhenti." -ForegroundColor Cyan
+    Write-Host "[INFO] Menjalankan backend di foreground pada http://127.0.0.1:8001. Tekan Ctrl+C untuk berhenti." -ForegroundColor Cyan
     Push-Location -LiteralPath $Root
     try {
         & $Python @uvicornArgs
@@ -137,7 +137,7 @@ if (-not $healthy) {
     exit 1
 }
 
-Write-Host "[OK] Backend berjalan di http://127.0.0.1:8000 (PID $($process.Id))." -ForegroundColor Green
+Write-Host "[OK] Backend berjalan di http://127.0.0.1:8001 (PID $($process.Id))." -ForegroundColor Green
 Write-Host "     Log: $stdoutLog"
 Write-Host "     Hentikan: .\scripts\stop-platform.ps1"
 exit 0

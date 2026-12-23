@@ -44,7 +44,7 @@ if (
 const origin = target.origin;
 const guestbookUrl = `${origin}/guestbook`;
 const port = Number(target.port);
-if (port < 1024 || port > 65535 || port === 8000 || port === 5173) {
+if (port < 1024 || port > 65535 || port === 8001 || port === 5173) {
   console.error('Port target bot tidak diizinkan.');
   process.exit(2);
 }

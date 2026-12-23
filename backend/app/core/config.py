@@ -22,8 +22,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "production", "test"] = "development"
     app_name: str = "LKS CTF Training Lab 2027"
     app_host: str = "127.0.0.1"
-    app_port: int = 8000
-    frontend_origin: str = "http://127.0.0.1:5173"
+    app_port: int = 8001
+    frontend_origin: str = "http://localhost:5173"
     allow_registration: bool = True
 
     database_url: str = "sqlite:///./data/ctf.db"

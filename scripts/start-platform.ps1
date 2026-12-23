@@ -43,9 +43,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host ""
 Write-Host "[OK] Platform lokal siap digunakan." -ForegroundColor Green
-Write-Host "     Frontend : http://127.0.0.1:5173"
-Write-Host "     Backend  : http://127.0.0.1:8000"
-Write-Host "     API health: http://127.0.0.1:8000/api/health"
+Write-Host "     Frontend : http://localhost:5173"
+Write-Host "     Backend  : http://127.0.0.1:8001"
+Write-Host "     API health: http://127.0.0.1:8001/api/health"
 Write-Host "     Stop     : .\scripts\stop-platform.ps1"
 Write-Host "     Log      : $Root\tmp\local\logs"
 exit 0

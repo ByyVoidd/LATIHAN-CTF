@@ -54,7 +54,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     });
   } catch {
     throw new ApiError(
-      'Tidak dapat terhubung ke server. Pastikan backend berjalan di 127.0.0.1:8000.',
+      'Tidak dapat terhubung ke server. Pastikan backend berjalan di 127.0.0.1:8001.',
       0,
       'NETWORK_ERROR',
     );

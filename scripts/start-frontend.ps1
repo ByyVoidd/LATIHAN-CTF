@@ -54,7 +54,7 @@ if (-not (Test-Path -LiteralPath $ViteBin -PathType Leaf)) {
 }
 
 if (Test-FrontendReady) {
-    Write-Host "[OK] Frontend sudah berjalan di http://127.0.0.1:5173." -ForegroundColor Green
+    Write-Host "[OK] Frontend sudah berjalan di http://localhost:5173." -ForegroundColor Green
     exit 0
 }
 if (Test-ListeningPort $Port) {
@@ -62,7 +62,7 @@ if (Test-ListeningPort $Port) {
 }
 
 if (-not $Background) {
-    Write-Host "[INFO] Menjalankan frontend Vite di foreground pada http://127.0.0.1:5173. Tekan Ctrl+C untuk berhenti." -ForegroundColor Cyan
+    Write-Host "[INFO] Menjalankan frontend Vite di foreground pada http://localhost:5173. Tekan Ctrl+C untuk berhenti." -ForegroundColor Cyan
     Push-Location -LiteralPath $FrontendDir
     try {
         & $npmCommand.Source run dev -- --host 127.0.0.1 --port 5173 --strictPort
@@ -116,7 +116,7 @@ if (-not $ready) {
     exit 1
 }
 
-Write-Host "[OK] Frontend berjalan di http://127.0.0.1:5173 (PID $($process.Id))." -ForegroundColor Green
+Write-Host "[OK] Frontend berjalan di http://localhost:5173 (PID $($process.Id))." -ForegroundColor Green
 Write-Host "     Log: $stdoutLog"
 Write-Host "     Hentikan: .\scripts\stop-platform.ps1"
 exit 0

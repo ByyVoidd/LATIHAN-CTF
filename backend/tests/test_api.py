@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
+from app.core.config import Settings
 from app.core.security import utcnow
+from app.db.session import Database
+from app.factory import create_app
 from app.models import Attempt, Challenge, Hint, HintUnlock, Solve, User
-from tests.conftest import DEFAULT_PASSWORD, FIXTURE_FLAG
+from tests.conftest import DEFAULT_PASSWORD, FIXTURE_FLAG, FIXTURE_ROOT
 
 CHALLENGE_ID = "WEB-900"
 GOOD_FLAG = FIXTURE_FLAG
@@ -428,6 +432,78 @@ def test_origin_check_blocks_untrusted_mutating_requests(client: TestClient) -> 
         headers={"Origin": "http://testserver"},
     )
     assert allowed.status_code == 201
+
+
+def test_local_dev_defaults_allow_localhost_origin_and_reject_others(tmp_path: Path) -> None:
+    settings = Settings(
+        _env_file=None,
+        app_env="test",
+        database_url=f"sqlite:///{(tmp_path / 'origin.db').as_posix()}",
+        session_secret="origin-test-session-secret-0123456789abcdef0123456789",
+        flag_pepper="origin-test-flag-pepper-fedcba9876543210fedcba9876543210",
+        challenge_root=str(FIXTURE_ROOT),
+    )
+    assert settings.app_port == 8001
+    assert settings.frontend_origin == "http://localhost:5173"
+
+    database = Database(settings.sqlalchemy_database_url)
+    database.create_all()
+    try:
+        application = create_app(settings=settings, database=database)
+        with TestClient(application) as local_client:
+            preflight = local_client.options(
+                "/api/auth/register",
+                headers={
+                    "Origin": "http://localhost:5173",
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+            assert preflight.status_code == 200
+            assert preflight.headers["access-control-allow-origin"] == "http://localhost:5173"
+            assert preflight.headers["access-control-allow-credentials"] == "true"
+
+            allowed = local_client.post(
+                "/api/auth/register",
+                json={"username": "localdev", "password": DEFAULT_PASSWORD},
+                headers={"Origin": "http://localhost:5173"},
+            )
+            assert allowed.status_code == 201, allowed.text
+            assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+            assert allowed.headers["access-control-allow-credentials"] == "true"
+
+            for origin in (
+                "http://127.0.0.1:5173",
+                "http://localhost:5174",
+                "http://localhost:5173.evil.example",
+                "http://evil.example",
+            ):
+                rejected = local_client.post(
+                    "/api/auth/register",
+                    json={"username": "otheruser", "password": DEFAULT_PASSWORD},
+                    headers={"Origin": origin},
+                )
+                assert rejected.status_code == 403, origin
+                assert rejected.json()["error"]["code"] == "INVALID_ORIGIN"
+
+            rejected_referer = local_client.post(
+                "/api/auth/register",
+                json={"username": "otheruser", "password": DEFAULT_PASSWORD},
+                headers={"Referer": "http://evil.example/challenges"},
+            )
+            assert rejected_referer.status_code == 403
+            assert rejected_referer.json()["error"]["code"] == "INVALID_ORIGIN"
+
+            rejected_preflight = local_client.options(
+                "/api/auth/login",
+                headers={
+                    "Origin": "http://evil.example",
+                    "Access-Control-Request-Method": "POST",
+                },
+            )
+            assert rejected_preflight.status_code == 400
+    finally:
+        database.dispose()
 
 
 def test_validation_error_shape(client: TestClient) -> None:

@@ -8,8 +8,8 @@ Dokumen ini tidak memuat secret. Jangan menyalin isi `.env`, database lokal, coo
 
 | Komponen | Lokasi / entry point | Perilaku lokal |
 |---|---|---|
-| Frontend | `frontend/package.json`, `frontend/index.html`, `frontend/src/main.tsx` | React 19 + TypeScript + Vite 7. `npm run dev` menjalankan Vite di `127.0.0.1:5173` dengan `strictPort`. |
-| Proxy API frontend | `frontend/vite.config.ts` | Request browser ke `/api` di-proxy oleh Vite ke `http://127.0.0.1:8000`. `VITE_API_BASE` default kosong sehingga browser memakai origin frontend. |
+| Frontend | `frontend/package.json`, `frontend/index.html`, `frontend/src/main.tsx` | React 19 + TypeScript + Vite 7. `npm run dev` menjalankan Vite di `127.0.0.1:5173` dengan `strictPort`; browser membuka `http://localhost:5173`. |
+| Proxy API frontend | `frontend/vite.config.ts` | Request browser ke `/api` di-proxy oleh Vite ke `http://127.0.0.1:8001`. `VITE_API_BASE` default kosong sehingga browser memakai origin frontend. |
 | Backend | `backend/app/main.py` → `backend/app/factory.py` (`create_app`) | FastAPI dengan seluruh router di bawah prefix `/api`. Entry point Uvicorn yang benar: `app.main:app` dengan `--app-dir backend`. |
 | Konfigurasi | `backend/app/core/config.py`, `.env` (tidak di-commit) | `pydantic-settings` membaca `.env` di root proyek dan environment variable. Validasi menolak secret `CHANGE_ME`/terlalu pendek, `LAB_BIND_HOST` selain `127.0.0.1`, dan origin yang tidak diizinkan. |
 | Database | `backend/app/db/session.py`, `DATABASE_URL` | SQLite lokal `data/ctf.db` dengan foreign key, WAL, busy timeout, dan pool SQLAlchemy. Database tidak di-commit. |
@@ -22,13 +22,13 @@ Dokumen ini tidak memuat secret. Jangan menyalin isi `.env`, database lokal, coo
 
 ### Alur request lokal
 
-1. Browser membuka `http://127.0.0.1:5173`.
+1. Browser membuka `http://localhost:5173`.
 2. Frontend memanggil `/api/...` pada origin yang sama.
-3. Vite mem-proxy `/api` ke FastAPI di `http://127.0.0.1:8000`.
+3. Vite mem-proxy `/api` ke FastAPI di `http://127.0.0.1:8001`.
 4. Backend memvalidasi origin, membaca/menulis SQLite `data/ctf.db`, dan mengembalikan JSON atau file publik.
-5. Cookie sesi disimpan untuk host `127.0.0.1` dan dikirim kembali ke `/api` melalui proxy.
+5. Cookie sesi disimpan untuk host `localhost` dan dikirim kembali ke `/api` melalui proxy.
 
-Gunakan selalu alamat `127.0.0.1`, bukan `localhost` atau IP LAN, agar origin, CORS, dan cookie konsisten.
+Gunakan selalu alamat browser `http://localhost:5173`, bukan `http://127.0.0.1:5173` atau IP LAN, agar origin, CORS, dan cookie konsisten dengan `FRONTEND_ORIGIN`.
 
 ## 2. Prasyarat
 
@@ -72,8 +72,8 @@ Variabel yang diperlukan (nilai contoh di `.env.example`; jangan menyalin nilai 
 |---|---|
 | `APP_ENV` | `development` untuk lokal. `test` dipakai test suite; `production` menonaktifkan `/docs` dan `/openapi.json`. |
 | `APP_NAME` | Nama aplikasi yang ditampilkan API. |
-| `APP_HOST`, `APP_PORT` | Harus `127.0.0.1` dan `8000` agar cocok dengan proxy Vite. Script backend menolak nilai lain. |
-| `FRONTEND_ORIGIN` | Harus origin frontend lokal, default `http://127.0.0.1:5173`. Dipakai untuk CORS dan pengecekan origin request mutasi. |
+| `APP_HOST`, `APP_PORT` | Harus `127.0.0.1` dan `8001` agar cocok dengan proxy Vite. Script backend menolak nilai lain. |
+| `FRONTEND_ORIGIN` | Harus origin frontend lokal, default `http://localhost:5173`. Dipakai untuk CORS dan pengecekan origin request mutasi. |
 | `ALLOW_REGISTRATION` | `true` untuk latihan lokal; matikan pada deployment yang lebih ketat. |
 | `DATABASE_URL` | Default `sqlite:///./data/ctf.db`; path relatif dihitung dari root proyek. |
 | `SESSION_SECRET` | Secret lokal acak minimal 32 karakter, berbeda dari `FLAG_PEPPER`. Dipakai untuk hash token sesi. |
@@ -134,7 +134,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
 Setara dengan perintah manual:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001
 ```
 
 Gunakan `-Reload` bila ingin auto-reload saat pengembangan:
@@ -152,7 +152,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1 -Background
 Script backend:
 
 - memeriksa `.venv`, dependency, `.env`, validasi konfigurasi, dan database sudah dimigrasi/ter-seed;
-- menolak start bila port 8000 dipakai proses lain; bila backend proyek sudah sehat, melaporkan sudah berjalan tanpa membuat proses ganda;
+- menolak start bila port 8001 dipakai proses lain; bila backend proyek sudah sehat, melaporkan sudah berjalan tanpa membuat proses ganda;
 - pada mode background menulis PID ke `tmp\local\backend.pid` dan log ke `tmp\local\logs\backend.out.log` serta `backend.err.log`;
 - menunggu `/api/health` merespons `status=ok` maksimal 30 detik dan menampilkan error yang jelas jika gagal.
 
@@ -171,7 +171,7 @@ Set-Location .\frontend
 npm run dev
 ```
 
-Vite membaca `frontend/vite.config.ts`: host `127.0.0.1`, port `5173`, `strictPort: true`, proxy `/api` ke `http://127.0.0.1:8000`.
+Vite membaca `frontend/vite.config.ts`: host `127.0.0.1`, port `5173`, `strictPort: true`, proxy `/api` ke `http://127.0.0.1:8001`. Buka frontend di browser melalui `http://localhost:5173`.
 
 ### Background
 
@@ -211,7 +211,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\health-check.ps1 -Quick
 powershell -ExecutionPolicy Bypass -File .\scripts\health-check.ps1 -RequireDocker
 
 # URL kustom bila diperlukan
-powershell -ExecutionPolicy Bypass -File .\scripts\health-check.ps1 -BackendUrl http://127.0.0.1:8000 -FrontendUrl http://127.0.0.1:5173
+powershell -ExecutionPolicy Bypass -File .\scripts\health-check.ps1 -BackendUrl http://127.0.0.1:8001 -FrontendUrl http://127.0.0.1:5173
 ```
 
 Pemeriksaan yang dilakukan `health_check.py`:
@@ -238,7 +238,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop-platform.ps1
 Perilaku:
 
 - Membaca PID yang dicatat di `tmp\local\backend.pid` dan `frontend.pid`, memverifikasi proses masih milik proyek (path proyek di command line, atau endpoint `/api/health` mengembalikan aplikasi yang sama, atau halaman HTML memuat judul proyek), lalu menghentikan pohon prosesnya.
-- Mendeteksi listener port 8000/5173 yang command line-nya cocok dengan backend/frontend proyek **dan** endpoint-nya teridentifikasi sebagai platform ini (misalnya proses foreground manual), dan hanya menghentikan proses tersebut.
+- Mendeteksi listener port 8001/5173 yang command line-nya cocok dengan backend/frontend proyek **dan** endpoint-nya teridentifikasi sebagai platform ini (misalnya proses foreground manual), dan hanya menghentikan proses tersebut.
 - Tidak menghentikan proses lain yang kebetulan memakai port; menampilkan `WARN` dan memeriksa apakah port benar-benar bebas.
 - Menghapus file PID; log di `tmp\local\logs` tetap disimpan.
 - Tidak menghapus database atau file challenge.
@@ -248,13 +248,13 @@ Perilaku:
 
 | Layanan | URL |
 |---|---|
-| Frontend | `http://127.0.0.1:5173` |
-| Backend root | `http://127.0.0.1:8000/` |
-| Health API | `http://127.0.0.1:8000/api/health` |
-| Health via proxy Vite | `http://127.0.0.1:5173/api/health` |
-| Meta API | `http://127.0.0.1:8000/api/meta` |
-| Daftar challenge | `http://127.0.0.1:8000/api/challenges` |
-| Swagger UI (hanya non-production) | `http://127.0.0.1:8000/docs` |
+| Frontend | `http://localhost:5173` |
+| Backend root | `http://127.0.0.1:8001/` |
+| Health API | `http://127.0.0.1:8001/api/health` |
+| Health via proxy Vite | `http://localhost:5173/api/health` |
+| Meta API | `http://127.0.0.1:8001/api/meta` |
+| Daftar challenge | `http://127.0.0.1:8001/api/challenges` |
+| Swagger UI (hanya non-production) | `http://127.0.0.1:8001/docs` |
 
 Jangan mengubah bind ke `0.0.0.0`, jangan memasang port forwarding publik, tunnel, atau reverse proxy publik untuk lingkungan lokal ini.
 
@@ -289,12 +289,12 @@ Isolasi lab yang sudah dirancang tetap dipertahankan: jaringan internal tanpa in
 |---|---|
 | `Virtual environment tidak ditemukan` | Jalankan `py -3.12 -m venv .venv` lalu install `.\backend[dev]`. |
 | `File .env belum ada` | `Copy-Item .env.example .env`, isi `SESSION_SECRET` dan `FLAG_PEPPER` dengan dua nilai acak minimal 32 karakter dan berbeda. |
-| `Konfigurasi .env tidak valid` | Periksa pesan validator; pastikan secret bukan `CHANGE_ME`, panjang >= 32, berbeda, `FRONTEND_ORIGIN=http://127.0.0.1:5173`, dan `LAB_BIND_HOST=127.0.0.1`. |
+| `Konfigurasi .env tidak valid` | Periksa pesan validator; pastikan secret bukan `CHANGE_ME`, panjang >= 32, berbeda, `FRONTEND_ORIGIN=http://localhost:5173`, dan `LAB_BIND_HOST=127.0.0.1`. |
 | `Database belum dimigrasi atau belum di-seed` | Jalankan `scripts\migrate.py`, lalu `scripts\seed_db.py --category <kategori>` untuk kategori yang tersedia. |
 | `/api/health` `challenges_active=0` | Database kosong/belum di-seed. Jalankan seeding per kategori. |
-| `Port 8000/5173 sudah dipakai proses lain` | Jalankan `scripts\health-check.ps1` untuk melihat layanan; jalankan `scripts\stop-platform.ps1` untuk menghentikan proses proyek. Jika proses asing, periksa dengan `Get-NetTCPConnection -State Listen -LocalPort 8000,5173`; script tidak membunuh proses asing. |
-| Halaman terbuka tetapi API gagal | Pastikan backend berjalan di `127.0.0.1:8000` dan buka frontend dari `http://127.0.0.1:5173`, bukan `localhost`/IP lain. Jalankan `health-check.ps1 -Quick`. |
-| Login berhasil tetapi cookie tidak terkirim | Gunakan konsisten `http://127.0.0.1:5173` (origin harus sama dengan `FRONTEND_ORIGIN`); jangan mencampur `localhost` dan `127.0.0.1`; `Secure` cookie hanya aktif jika origin HTTPS. |
+| `Port 8001/5173 sudah dipakai proses lain` | Jalankan `scripts\health-check.ps1` untuk melihat layanan; jalankan `scripts\stop-platform.ps1` untuk menghentikan proses proyek. Jika proses asing, periksa dengan `Get-NetTCPConnection -State Listen -LocalPort 8001,5173`; script tidak membunuh proses asing. |
+| Halaman terbuka tetapi API gagal | Pastikan backend berjalan di `127.0.0.1:8001` dan buka frontend dari `http://localhost:5173`, bukan `127.0.0.1`/IP lain. Jalankan `health-check.ps1 -Quick`. |
+| Login berhasil tetapi cookie tidak terkirim | Gunakan konsisten `http://localhost:5173` (origin harus sama dengan `FRONTEND_ORIGIN`); jangan mencampur `localhost` dan `127.0.0.1`; `Secure` cookie hanya aktif jika origin HTTPS. |
 | Request mutasi ditolak `INVALID_ORIGIN` | `FRONTEND_ORIGIN` tidak sama dengan origin browser. Perbaiki `.env` dan restart backend. |
 | `WARN Lab manager dan Docker` | Docker CLI ada tetapi daemon tidak berjalan, atau daemon/Compose tidak tersedia. Nyalakan Docker Desktop/Engine jika ingin memakai 10 lab Web; challenge lain tetap berjalan. |
 | Health check ingin mewajibkan Docker | Jalankan `.\scripts\health-check.ps1 -RequireDocker` (akan `FAIL` bila Docker tidak siap). |

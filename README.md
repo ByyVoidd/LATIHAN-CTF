@@ -102,7 +102,7 @@ cp .env.example .env
 .venv/Scripts/python scripts/seed_db.py --category cryptography
 .venv/Scripts/python scripts/seed_db.py --category reverse
 .venv/Scripts/python scripts/seed_db.py --category pwn
-.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+.venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001
 ```
 
 `seed_db.py --category <kategori>` hanya mem-validasi dan menonaktifkan challenge pada kategori yang dipilih, tanpa membutuhkan kategori lain. Alias `--category reverse` di-resolve ke key platform `reverse-engineering`; kategori Pwn memakai key `pwn`. Seed bersifat idempoten: seed ulang tidak membuat duplikat dan tidak menghapus progres pengguna, termasuk saat seed `--category forensics`, `--category cryptography`, `--category reverse`, atau `--category pwn` dijalankan setelah kategori lain ter-seed. Untuk fixture pengujian lama, gunakan `--challenges-root backend/tests/fixtures/challenges --allow-incomplete`; E2E saat ini memakai katalog Web asli (`WEB-002`). Challenge Digital Forensics, Cryptography, Reverse Engineering, dan Pwn tidak memerlukan Docker dan dapat diunduh langsung dari halaman challenge.
@@ -117,7 +117,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://127.0.0.1:5173`. Vite mem-proxy `/api` ke backend di `127.0.0.1:8000`.
+Buka `http://localhost:5173`. Vite mem-proxy `/api` ke backend di `127.0.0.1:8001`. Gunakan konsisten `http://localhost:5173` di browser agar origin sesuai `FRONTEND_ORIGIN`.
 
 ### 3. Lab Docker Web Exploitation
 

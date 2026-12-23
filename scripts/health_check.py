@@ -404,7 +404,7 @@ def check_frontend_proxy(
         report.add(
             "FAIL",
             name,
-            f"Proxy Vite tidak dapat menjangkau backend ({type(exc).__name__}). Pastikan backend di 127.0.0.1:8000.",
+            f"Proxy Vite tidak dapat menjangkau backend ({type(exc).__name__}). Pastikan backend di 127.0.0.1:8001.",
         )
         return
     except (ValueError, TypeError, CheckFailure) as exc:
@@ -680,7 +680,7 @@ def run_deep_smoke(report: Report) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Health check lokal LKS CTF Training Lab 2027.")
-    parser.add_argument("--backend-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--backend-url", default="http://127.0.0.1:8001")
     parser.add_argument("--frontend-url", default="http://127.0.0.1:5173")
     parser.add_argument("--timeout", type=float, default=5.0)
     parser.add_argument("--deep", action="store_true", help="Jalankan smoke test API lengkap dengan database sementara.")

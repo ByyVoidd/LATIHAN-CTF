@@ -2,7 +2,7 @@
 param(
     [switch]$Quick,
     [switch]$RequireDocker,
-    [string]$BackendUrl = 'http://127.0.0.1:8000',
+    [string]$BackendUrl = 'http://127.0.0.1:8001',
     [string]$FrontendUrl = 'http://127.0.0.1:5173'
 )
 
