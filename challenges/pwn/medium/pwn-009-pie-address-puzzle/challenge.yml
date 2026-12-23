@@ -1,0 +1,56 @@
+id: PWN-009
+name: PIE Address Puzzle
+slug: pwn-009-pie-address-puzzle
+category: pwn
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`pie_address_puzzle` dikompilasi sebagai PIE sehingga alamat fungsi berubah setiap proses
+  dimulai. Program mencetak alamat `win` untuk menggambarkan kebocoran base, dan blob `PWN009PZ` menyimpan
+  delta halaman serta tabel token. Pahami peran PIE leak, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: PIE membuat alamat `win` tidak lagi tetap, sehingga payload perlu mengetahui base runtime. Binary
+  latihan ini menunjukkan bagaimana pointer fungsi yang dicetak dapat digunakan sebagai leak. Analisis
+  delta PIE yang tertanam dan cara byte kunci diturunkan darinya.
+objectives:
+- Mengidentifikasi bahwa binary bertipe PIE dan alamat fungsi berubah saat runtime.
+- Menjelaskan bagaimana kebocoran alamat fungsi mengungkap load base.
+- Memulihkan token dari delta PIE dan tabel target pada blob `PWN009PZ`.
+topics:
+- PIE mitigation
+- Address leak
+- ELF relocations
+tools:
+- checksec
+- readelf
+- objdump
+- Ghidra
+- Python
+learning_objectives:
+- Memahami tujuan Position Independent Executable.
+- Menghubungkan kebocoran alamat fungsi dengan perhitungan base.
+- Melatih ekstraksi dan validasi parameter page-aligned pada blob.
+tags:
+- elf
+- pie
+- address-leak
+hints:
+- id: h1
+  text: Cek tipe ELF dengan `readelf -h`; kemungkinan besar `DYN` (PIE). Cari pesan `win address` dan
+    `PIE base recovered`.
+- id: h2
+  text: Alamat yang dicetak `main` adalah alamat `win` setelah relokasi; delta halaman di blob menentukan
+    byte kunci.
+- id: h3
+  text: Blob `PWN009PZ` berisi length, padding, pie_delta 32-bit (harus kelipatan 0x1000), 16 byte target,
+    dan checksum. Byte kunci ke-i = `(pie_delta >> 12) + i*0x13` mod 256; XOR dengan target[i].
+flag: LKS{pwn_pie_base_647}
+files:
+- path: public/pie_address_puzzle
+  name: pie_address_puzzle
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

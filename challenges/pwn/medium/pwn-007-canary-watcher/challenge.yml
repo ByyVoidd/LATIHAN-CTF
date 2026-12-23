@@ -1,0 +1,57 @@
+id: PWN-007
+name: Canary Watcher
+slug: pwn-007-canary-watcher
+category: pwn
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`canary_watcher` dikompilasi dengan stack protector dan menyediakan format string yang dapat
+  membocorkan canary. Setelah canary diketahui, overflow dapat mempertahankan nilainya sambil menimpa
+  return address. Jalur `win` mendekode token dengan byte canary dari blob `PWN007CW`. Pulihkan token
+  dan susun flag `LKS{pwn_<token>}`.'
+scenario: Stack canary dirancang untuk menghentikan overflow langsung, tetapi kebocoran dapat membuatnya
+  tidak efektif. Binary latihan ini menggabungkan format string leak dengan overflow. Analisis bagaimana
+  canary muncul di blob dan bagaimana nilainya dipakai untuk mendekode token.
+objectives:
+- Menemukan stack canary yang disimpan dan dibandingkan oleh kompilator.
+- Menjelaskan bagaimana format string dapat membocorkan nilai canary.
+- Menggunakan byte canary untuk mendekode token dari blob `PWN007CW`.
+topics:
+- Stack canary
+- Format string leak
+- Mitigation concepts
+tools:
+- objdump
+- Ghidra
+- GDB
+- checksec
+- Python
+learning_objectives:
+- Memahami peran stack canary dalam mendeteksi overflow.
+- Melihat bahwa kebocoran informasi dapat melemahkan mitigasi.
+- Melatih penggunaan nilai canary untuk mendekode data rahasia.
+tags:
+- elf
+- canary
+- leak
+hints:
+- id: h1
+  text: Periksa proteksi dengan `checksec`; binary memiliki stack canary. Cari string `canary watcher
+    console` dan `canary preserved and reused`.
+- id: h2
+  text: '`main` memanggil `printf(buf)` untuk input format string, lalu membaca overflow ke buffer lain.
+    Canary yang sama juga disimpan di blob.'
+- id: h3
+  text: Blob `PWN007CW` berisi length, padding 7 byte, canary 8 byte, 16 byte target, dan checksum. XOR
+    target[i] dengan canary[i % 8], diawali byte canary 0x00.
+flag: LKS{pwn_canary_836}
+files:
+- path: public/canary_watcher
+  name: canary_watcher
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

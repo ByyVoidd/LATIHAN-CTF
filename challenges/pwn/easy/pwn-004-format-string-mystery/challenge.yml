@@ -1,0 +1,55 @@
+id: PWN-004
+name: Format String Mystery
+slug: pwn-004-format-string-mystery
+category: pwn
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`format_string_mystery` meneruskan input pengguna sebagai format string ke `printf`. Program
+  juga menyimpan parameter seed dan tabel target di blob `PWN004FS`; kombinasi nilai yang bocor melalui
+  format string menjadi dasar token. Analisis panggilan `printf` dan blob, lalu susun flag `LKS{pwn_<token>}`.'
+scenario: Sebuah konsol latihan menampilkan kembali input dengan `printf(buf)`. Pengguna dapat mengirim
+  specifier format untuk membaca nilai dari stack. Tidak ada layanan jaringan; pelajari kebocoran yang
+  mungkin dan pulihkan token dari parameter yang tertanam di binary.
+objectives:
+- Menemukan panggilan `printf` dengan format string yang dikendalikan pengguna.
+- Memahami bagaimana specifier `%p` dapat membocorkan nilai stack/register.
+- Memulihkan token dari seed dan target di blob `PWN004FS`.
+topics:
+- Format string vulnerability
+- Information leak
+- ELF analysis
+tools:
+- objdump
+- Ghidra
+- GDB
+- Python
+learning_objectives:
+- Memahami mengapa format string harus berupa literal, bukan input pengguna.
+- Mengenali pola kebocoran pointer melalui `%p` dan cara menghubungkannya dengan data rahasia.
+- Terbiasa memvalidasi checksum sebelum mendekode token.
+tags:
+- elf
+- format-string
+- leak
+hints:
+- id: h1
+  text: Cari string `PWN-004 format string console` dan `format string leak accepted` untuk menemukan
+    `main` dan `win`.
+- id: h2
+  text: Di `main` terdapat `printf(buf)` tanpa format literal. Specifier seperti `%p` akan mencetak nilai
+    dari stack.
+- id: h3
+  text: Blob `PWN004FS` berisi magic, length, seed 64-bit, target 16 byte, dan checksum. Untuk indeks
+    i, state = seed + (i+1)*0x9E3779B97F4A7C15 (mod 2^64); byte kunci adalah byte ke-(i%8) dari state.
+flag: LKS{pwn_fmt_leak_318}
+files:
+- path: public/format_string_mystery
+  name: format_string_mystery
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

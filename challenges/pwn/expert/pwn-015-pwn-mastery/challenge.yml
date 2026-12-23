@@ -1,0 +1,62 @@
+id: PWN-015
+name: Pwn Mastery
+slug: pwn-015-pwn-mastery
+category: pwn
+difficulty: expert
+author: Tim Lab LKS CTF
+version: 1
+points: 1000
+description: '`pwn_mastery` adalah tantangan penutup yang menggabungkan konsep-konsep sebelumnya: PIE,
+  stack canary, NX, dan transformasi multi-tahap dengan LCG. Blob `PWN015PM` menyimpan seed, canary, state
+  awal, dan tabel target yang harus diinversi dengan urutan tepat. Pahami rantainya, pulihkan token, dan
+  susun flag `LKS{pwn_<token>}`.'
+scenario: Sebuah target latihan memiliki mitigasi lengkap dan jalur hadiah yang menyamarkan token melalui
+  beberapa lapisan operasi. Tidak ada layanan jaringan yang perlu dijalankan; analisis statis dan pemahaman
+  urutan transformasi sudah cukup untuk membuktikan penguasaan konsep pwn.
+objectives:
+- Mengidentifikasi kombinasi mitigasi PIE, canary, NX, dan RELRO.
+- Mengikuti urutan transformasi LCG, canary, rotasi, dan XOR pada `win`.
+- Menginversi transformasi multi-tahap untuk memperoleh token.
+topics:
+- Multi-stage exploit
+- LCG
+- Canary
+- PIE
+- ROP
+tools:
+- checksec
+- readelf
+- objdump
+- Ghidra
+- GDB
+- Python
+learning_objectives:
+- Menggabungkan leak, canary, PIE, dan ROP dalam satu alur analisis.
+- Melatih inversi transformasi berlapis dengan urutan yang benar.
+- Memverifikasi integritas blob sebelum mendekode token.
+tags:
+- elf
+- multi-stage
+- canary
+- pie
+- lcg
+hints:
+- id: h1
+  text: 'Periksa `checksec`: binary PIE, stack canary, NX, dan RELRO penuh. Cari string `PWN-015` dan
+    `multi-stage exploitation complete`.'
+- id: h2
+  text: Blob `PWN015PM` berisi length, seed, padding, canary 8 byte, state awal 32-bit, 16 byte target,
+    dan checksum.
+- id: h3
+  text: 'Untuk setiap byte i: `state = state*1103515245 + 12345 (mod 2^32)`, `v = (target[i] - (seed +
+    i*7)) mod 256`, `v ^= canary[i%8]`, `v = rotr8(v, ((state>>16)%3)+1)`, lalu `v ^= (state>>24) & 0xFF`.'
+flag: LKS{pwn_mastery_827}
+files:
+- path: public/pwn_mastery
+  name: pwn_mastery
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

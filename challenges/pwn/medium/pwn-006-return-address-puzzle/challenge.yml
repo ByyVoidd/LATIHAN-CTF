@@ -1,0 +1,56 @@
+id: PWN-006
+name: Return Address Puzzle
+slug: pwn-006-return-address-puzzle
+category: pwn
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`return_address_puzzle` adalah tantangan ret2win: buffer 32 byte diisi tanpa batas sehingga
+  saved return address dapat ditimpa menuju fungsi `win`. Fungsi itu mendekode token dari blob `PWN006RA`
+  dengan rotasi dan XOR. Tentukan offset return address, pulihkan token, lalu susun flag `LKS{pwn_<token>}`.'
+scenario: Binary latihan ini tidak memiliki stack canary dan tidak PIE, sehingga alamat `win` dapat diketahui
+  dari analisis statis. Tugasmu adalah memetakan jarak dari buffer ke saved return address dan memahami
+  transformasi token di jalur hadiah.
+objectives:
+- Menentukan offset dari buffer ke saved return address.
+- Mengarahkan alur ke `win` melalui return address yang ditimpa.
+- Menginversi rotasi dan XOR pada blob `PWN006RA` untuk memperoleh token.
+topics:
+- Return address overwrite
+- ret2win
+- Stack layout
+tools:
+- objdump
+- Ghidra
+- GDB
+- readelf
+- Python
+learning_objectives:
+- Memahami susunan stack frame dan posisi saved return address.
+- Melatih perhitungan offset overflow untuk mengarahkan eksekusi ke fungsi hadiah.
+- Menginversi rotasi bit dan XOR pada data token.
+tags:
+- elf
+- ret2win
+- return-address
+hints:
+- id: h1
+  text: Cari `PWN-006 return address reader` untuk menemukan `main`, lalu cari fungsi yang merujuk `return
+    address overwritten`.
+- id: h2
+  text: Tidak ada canary dan binary non-PIE. Tentukan jarak dari buffer ke saved return address, lalu
+    arahkan ke alamat `win`.
+- id: h3
+  text: Blob `PWN006RA` berisi length, key, rotation, padding, 16 byte target, dan checksum. Untuk setiap
+    byte, rotasi kanan target sejauh rotation lalu XOR dengan key.
+flag: LKS{pwn_ret2win_529}
+files:
+- path: public/return_address_puzzle
+  name: return_address_puzzle
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

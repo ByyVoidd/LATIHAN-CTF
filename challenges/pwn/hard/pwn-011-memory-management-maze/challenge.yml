@@ -1,0 +1,58 @@
+id: PWN-011
+name: Memory Management Maze
+slug: pwn-011-memory-management-maze
+category: pwn
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`memory_management_maze` menggambarkan double free dan tcache poisoning pada heap. Setelah
+  `free(a)` dan `free(b)`, program menimpa metadata tcache melalui pointer lama sebelum membebaskan `a`
+  lagi. Blob `PWN011MM` menyimpan parameter heap_base yang menjadi dasar derivasi byte kunci token. Analisis
+  urutan free, pahami safe-linking, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: Program latihan melakukan `free(a)`, `free(b)`, menimpa metadata tcache lewat pointer `a` yang
+  sudah dibebaskan, lalu memanggil `free(a)` lagi. Kombinasi ini adalah pola double free/tcache poisoning.
+  Artefak tidak dijalankan di host; pelajari polanya dan gunakan parameter heap_base di blob untuk mendekode
+  token.
+objectives:
+- Mengenali urutan double free pada alokasi heap.
+- Memahami mengapa tcache dan safe-linking relevan pada heap modern.
+- Memulihkan token dari `PWN011MM` memakai heap_base yang page-aligned.
+topics:
+- Double free
+- tcache poisoning
+- Heap exploitation
+tools:
+- objdump
+- Ghidra
+- GDB
+- glibc malloc docs
+- Python
+learning_objectives:
+- Memahami bagaimana tcache menyimpan daftar chunk yang dibebaskan.
+- Mengenali double free dan pentingnya pemeriksaan tcache.
+- Menghubungkan parameter alamat heap dengan derivasi byte kunci.
+tags:
+- elf
+- heap
+- tcache
+hints:
+- id: h1
+  text: Cari `PWN-011 double free completed` dan `tcache poisoned and reused` untuk menemukan `main` dan
+    `win`.
+- id: h2
+  text: Urutan `free(a); free(b);` lalu penimpaan 16 byte metadata lewat `memset(a, 0, 16)` dan `free(a)`
+    kedua adalah pola double free/tcache poisoning. Di glibc modern, pointer tcache juga dipengaruhi safe-linking.
+- id: h3
+  text: Blob `PWN011MM` berisi length, key, padding, heap_base 32-bit, 16 byte target, dan checksum. Token
+    byte ke-i adalah `target[i] ^ key ^ (((heap_base >> 12) + i*0x1F) & 0xFF)`.
+flag: LKS{pwn_tcache_715}
+files:
+- path: public/memory_management_maze
+  name: memory_management_maze
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

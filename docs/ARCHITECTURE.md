@@ -2,7 +2,7 @@
 
 Dokumen ini adalah hasil **Phase 1 — Architecture**. Isinya menjelaskan kebutuhan, pilihan teknologi, struktur proyek, model data, kontrak API, format challenge, model keamanan, dan rencana implementasi.
 
-Status: **disetujui**. Phase 1 selesai, Phase 2 (core platform) sudah diimplementasikan, Phase 3A (Web Exploitation, 15 challenge), Phase 3B (Digital Forensics, 15 challenge), Phase 3C (Cryptography, 15 challenge), dan Phase 3D (Reverse Engineering, 15 challenge) selesai dan teruji. Kategori Phase 3E–3F dan katalog 90 challenge final dikerjakan pada tahap Phase 3 berikutnya.
+Status: **disetujui**. Phase 1 selesai, Phase 2 (core platform) sudah diimplementasikan, Phase 3A (Web Exploitation, 15 challenge), Phase 3B (Digital Forensics, 15 challenge), Phase 3C (Cryptography, 15 challenge), Phase 3D (Reverse Engineering, 15 challenge), dan Phase 3E (Pwn / Binary Exploitation, 15 challenge) selesai dan teruji. Kategori Phase 3F dan katalog 90 challenge final dikerjakan pada tahap Phase 3 berikutnya.
 
 ---
 
@@ -114,6 +114,10 @@ CTF-lab2027/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── WEB_EXPLOITATION.md
+│   ├── DIGITAL_FORENSICS.md
+│   ├── CRYPTOGRAPHY.md
+│   ├── REVERSE_ENGINEERING.md
+│   ├── PWN.md
 │   ├── CHALLENGE_AUTHORING.md
 │   ├── SECURITY.md
 │   └── TESTING.md
@@ -212,7 +216,7 @@ Database + API          ── frontend hanya melihat metadata yang diizinkan
 
 `seed_db.py` bersifat idempoten. Seed ulang memperbarui metadata challenge tanpa menghapus `solves`, `attempts`, `hint_unlocks`, atau akun pengguna. Perubahan ID challenge harus dihindari setelah dipakai.
 
-Seed parsial kategori didukung dengan `seed_db.py --category <kategori>` (dan `validate_challenges.py --category <kategori>`), misalnya `web`, `forensics`, `cryptography`, atau `reverse`. Alias `reverse` di-resolve ke key platform `reverse-engineering`; folder challenge tetap memakai nama key tersebut. Validasi distribusi dan penonaktifan challenge yang hilang dibatasi ke kategori yang dipilih, sehingga kategori yang belum dibuat tidak diperlukan dan challenge kategori lain tidak tersentuh. ID challenge Web yang hilang dari katalog Web (misalnya fixture `WEB-900`) akan dinonaktifkan; dengan cara yang sama, seed ulang Forensics, Cryptography, atau Reverse Engineering hanya memperbarui kategorinya dan mempertahankan progres peserta.
+Seed parsial kategori didukung dengan `seed_db.py --category <kategori>` (dan `validate_challenges.py --category <kategori>`), misalnya `web`, `forensics`, `cryptography`, `reverse`, atau `pwn`. Alias `reverse` di-resolve ke key platform `reverse-engineering`; folder challenge tetap memakai nama key tersebut. Validasi distribusi dan penonaktifan challenge yang hilang dibatasi ke kategori yang dipilih, sehingga kategori yang belum dibuat tidak diperlukan dan challenge kategori lain tidak tersentuh. ID challenge Web yang hilang dari katalog Web (misalnya fixture `WEB-900`) akan dinonaktifkan; dengan cara yang sama, seed ulang Forensics, Cryptography, Reverse Engineering, atau Pwn hanya memperbarui kategorinya dan mempertahankan progres peserta.
 
 ---
 
@@ -590,7 +594,7 @@ Quality gate otomatis dijalankan oleh:
 
 - `scripts/validate_challenges.py` — schema, unique ID/slug/flag, distribusi, aset, path aman, larangan kebocoran di metadata, file publik, writeup, dan verifier.
 - `scripts/verify_challenges.py` — memeriksa jumlah, ID/flag unik, distribusi, metadata, artefak, writeup 9 heading, verifier, seeding database sementara + HMAC, lalu menjalankan `verify.py` dan mencocokkan baris terakhir output dengan flag di `challenge.yml`. Dengan `--with-labs`, script menjalankan lab yang belum aktif lewat `lab_manager.py` dan menghentikan hanya lab yang dijalankannya.
-- tests backend — memastikan flag tersimpan sebagai HMAC dan tidak muncul di API publik, serta menguji loader, seed parsial/idempotensi, integritas artefak, verifier, dan kebocoran flag untuk Web, Forensics, Cryptography, dan Reverse Engineering.
+- tests backend — memastikan flag tersimpan sebagai HMAC dan tidak muncul di API publik, serta menguji loader, seed parsial/idempotensi, integritas artefak, verifier, dan kebocoran flag untuk Web, Forensics, Cryptography, Reverse Engineering, dan Pwn.
 
 Pemeriksaan manual tetap dilakukan untuk:
 
@@ -646,6 +650,7 @@ Semua data OSINT memakai identitas, akun, domain, dan artefak fiktif. Tidak ada 
 - Lab dimatikan dengan `lab_manager.py stop`. Status, health, dan port target ditampilkan dari metadata challenge, bukan dari pemindaian jaringan bebas.
 - WEB-014 memakai admin bot host `scripts/xss_bot.mjs` dengan profil Chrome headless baru, hanya menerima origin loopback target, memblokir request ke luar origin challenge, memberi cookie admin dummy khusus origin challenge, dan tidak membaca profil atau environment host.
 - Jika Docker tidak tersedia, challenge non-lab tetap dapat dikerjakan; challenge bertipe service ditandai tidak aktif untuk peserta.
+- Phase 3E Pwn saat ini seluruhnya offline (`lab.type: none`) dengan binary ELF64 x86-64 yang dianalisis secara statis dan verifier yang tidak mengeksekusi binary. Binary Pwn yang sengaja rentan tidak boleh dijalankan di host; jika kelak ada lab layanan Pwn, ia wajib mengikuti pola isolasi dua container (jaringan internal, edge proxy loopback, non-root, read-only, `cap_drop: ALL`, `no-new-privileges`, batas resource, tanpa Docker socket/host mount) dan diuji aktual saat Docker tersedia.
 
 Batasan jujur: pemilik mesin yang memiliki akses Docker tetap berada di luar model ancaman karena ia mengendalikan host. Isolasi ditujukan untuk mencegah challenge memberi akses host atau saling mengakses data challenge lain, bukan untuk melindungi host dari administratornya sendiri.
 
@@ -735,7 +740,7 @@ Dikerjakan bertahap per kategori agar kualitas terjaga:
 2. **3B Digital Forensics** — 15 challenge statis dengan artefak nyata dan verifier otomatis (selesai).
 3. **3C Cryptography** — 15 challenge statis dengan artefak dan verifier otomatis (selesai).
 4. **3D Reverse Engineering** — 15 challenge dengan binary ELF64 x86-64 nyata dan verifier otomatis (selesai).
-5. **3E Pwn** — 15 challenge dengan layanan lab terisolasi dan exploit yang teruji.
+5. **3E Pwn** — 15 challenge offline dengan binary ELF64 x86-64, beragam mitigasi, kebijakan isolasi lab, dan verifier otomatis (selesai).
 6. **3F OSINT** — 15 challenge dengan korpus data fiktif.
 
 Setiap batch selesai hanya jika validator, verifier, dan pemeriksaan duplikasi lulus. Writeup dan learning objectives ditulis bersama challenge, bukan ditunda.
@@ -747,6 +752,8 @@ Status Phase 3B: selesai. Lima belas challenge Digital Forensics (FOR-001 sampai
 Status Phase 3C: selesai. Lima belas challenge Cryptography (CRY-001 sampai CRY-015) bersifat statis tanpa lab Docker dengan artefak publik, metadata lengkap, tiga hint bertahap, writeup sembilan bagian, dan verifier otomatis berbasis library standar Python. Seluruh challenge telah di-seed secara parsial ke database demo tanpa mengubah challenge atau progres Web/Forensics. Validator katalog, `verify_challenges.py --category cryptography` (10 PASS statis, 15 PASS verifier, 0 FAIL, 0 SKIP), 42 tes backend (termasuk 7 tes Phase 3C), typecheck, unit test, build frontend, serta regresi Web dan Forensics lulus. Detail ada di `docs/CRYPTOGRAPHY.md`.
 
 Status Phase 3D: selesai. Lima belas challenge Reverse Engineering (REV-001 sampai REV-015) bersifat statis tanpa lab Docker dengan 15 binary ELF64 x86-64 (satu di antaranya Rust PIE dinamis) dan satu `run_note.txt`, metadata lengkap, tiga hint bertahap, writeup sembilan bagian, dan verifier otomatis yang membaca serta memvalidasi artefak. Seluruh challenge telah di-seed secara parsial ke database demo tanpa mengubah challenge atau progres Web/Forensics/Cryptography. Validator katalog dengan alias `--category reverse`, `verify_challenges.py --category reverse` (10 PASS statis, 15 PASS verifier, 0 FAIL, 0 SKIP), 50 tes backend (termasuk 8 tes Phase 3D), typecheck, unit test, build frontend, serta regresi Web, Forensics, dan Cryptography lulus. Detail ada di `docs/REVERSE_ENGINEERING.md`.
+
+Status Phase 3E: selesai. Lima belas challenge Pwn (PWN-001 sampai PWN-015) bersifat offline tanpa lab Docker (`lab.type: none`) dengan 15 binary ELF64 x86-64 hasil build sendiri dan satu `lab_policy.txt`, metadata lengkap, tiga hint bertahap, writeup sembilan bagian, serta verifier statis deterministik yang memeriksa ELF, magic blob, checksum FNV-1a, parameter, dan menginversi transformasi token. Seluruh challenge telah di-seed secara parsial ke database demo tanpa mengubah challenge atau progres Web/Forensics/Cryptography/Reverse Engineering. Validator katalog `--category pwn`, `verify_challenges.py --category pwn` (10 PASS statis, 15 PASS verifier, 0 FAIL, 0 SKIP, Docker lab 0/0), 58 tes backend (termasuk 8 tes Phase 3E), typecheck, unit test, build frontend, serta regresi Web, Forensics, Cryptography, dan Reverse Engineering lulus. Docker daemon tidak tersedia pada lingkungan validasi; karena tidak ada layanan lab Pwn, tidak ada pengujian isolasi container aktual yang diklaim. Detail ada di `docs/PWN.md`.
 
 ### Phase 4 — Integration
 

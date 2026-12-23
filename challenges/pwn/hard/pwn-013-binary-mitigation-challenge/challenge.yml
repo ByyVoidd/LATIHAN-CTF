@@ -1,0 +1,59 @@
+id: PWN-013
+name: Binary Mitigation Challenge
+slug: pwn-013-binary-mitigation-challenge
+category: pwn
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`binary_mitigation` menggabungkan beberapa mitigasi sekaligus: stack canary, PIE, NX, dan
+  RELRO penuh. Blob `PWN013BM` menyimpan canary, delta PIE, dan tabel token sebagai representasi tantangan
+  mitigasi. Analisis proteksi yang aktif, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: Binary latihan ini menggambarkan target dengan pertahanan berlapis. Memahami setiap mitigasi
+  dan cara informasi bocor dapat mengubah strategi eksploitasi. Tidak ada layanan jaringan; fokus pada
+  pemeriksaan proteksi, struktur blob, dan validasi checksum.
+objectives:
+- Mengidentifikasi stack canary, PIE, NX, dan RELRO pada artefak.
+- Menjelaskan bagaimana leak dapat membantu melewati canary dan PIE.
+- Memulihkan token dengan menggabungkan byte canary dan delta PIE.
+topics:
+- Binary mitigations
+- Canary
+- PIE
+- NX
+- Full RELRO
+tools:
+- checksec
+- readelf
+- objdump
+- Ghidra
+- GDB
+- Python
+learning_objectives:
+- Membaca kombinasi mitigasi sebagai satu profil keamanan.
+- Memahami bahwa mitigasi bertumpuk mengubah rantai eksploitasi.
+- Melatih dekode token yang bergantung pada beberapa parameter sekaligus.
+tags:
+- elf
+- mitigations
+- pie
+- canary
+hints:
+- id: h1
+  text: Jalankan `checksec` atau `readelf -l/-d`; binary memiliki canary, PIE, NX, dan RELRO penuh. Cari
+    `PWN-013 mitigations`.
+- id: h2
+  text: Blob `PWN013BM` berisi length, padding, canary 8 byte, pie_delta 32-bit, 16 byte target, dan checksum.
+- id: h3
+  text: 'Untuk setiap byte: XOR target[i] dengan canary[i % 8] dan `(pie_delta + i) & 0xFF`. Pastikan
+    byte pertama canary 0x00 dan pie_delta kelipatan 0x1000.'
+flag: LKS{pwn_mitigate_951}
+files:
+- path: public/binary_mitigation
+  name: binary_mitigation
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

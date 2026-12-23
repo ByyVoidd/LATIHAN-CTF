@@ -1,0 +1,56 @@
+id: PWN-012
+name: ROP Concept Lab
+slug: pwn-012-rop-concept-lab
+category: pwn
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`rop_concept_lab` adalah laboratorium konsep ROP: binary non-PIE memiliki overflow dan menyimpan
+  parameter gadget serta tabel token di blob `PWN012RC`. Token dirotasi dan di-XOR dengan byte gadget.
+  Pahami susunan rantai ROP, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: Untuk memanggil fungsi dengan argumen, ROP biasanya memakai gadget `pop rdi; ret`. Binary latihan
+  ini menyimpan offset gadget dan menggunakannya bersama rotasi per indeks untuk menyamarkan token. Tidak
+  ada layanan jaringan; seluruh analisis dapat dilakukan secara statis.
+objectives:
+- Menjelaskan peran gadget `pop rdi; ret` dalam rantai ROP.
+- Membaca parameter gadget dan rotasi dari blob `PWN012RC`.
+- Menginversi transformasi token untuk memperoleh token yang benar.
+topics:
+- ROP chain
+- Gadgets
+- Calling convention
+tools:
+- objdump
+- Ghidra
+- ROPgadget
+- GDB
+- Python
+learning_objectives:
+- Memahami bagaimana gadget menyiapkan register sebelum fungsi dipanggil.
+- Melatih pembacaan parameter 16-bit little-endian di blob.
+- Menerapkan inversi rotasi dan XOR dengan urutan yang tepat.
+tags:
+- elf
+- rop
+- gadget
+hints:
+- id: h1
+  text: 'Cari string `PWN-012 ROP concept: pop rdi ; ret` dan `ROP chain executed` untuk menemukan `main`
+    dan `win`.'
+- id: h2
+  text: Blob `PWN012RC` menyimpan gadget 16-bit di offset 10. Nilai gadget juga mempengaruhi byte kunci
+    dan rotasi per indeks.
+- id: h3
+  text: 'Untuk setiap byte: `v = target[i] ^ key ^ ((gadget + i*8) & 0xFF)`, rotasi kanan `v` sejauh `(i
+    % 3)+1`, lalu XOR dengan `(gadget >> 8) & 0xFF`. Gunakan panjang dari offset 8.'
+flag: LKS{pwn_rop_chain_284}
+files:
+- path: public/rop_concept_lab
+  name: rop_concept_lab
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

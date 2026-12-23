@@ -1,0 +1,56 @@
+id: PWN-010
+name: Heap Records
+slug: pwn-010-heap-records
+category: pwn
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`heap_records` mengelola record di heap, membebaskan salah satu record, lalu membacanya
+  kembali (use-after-free). Blob `PWN010HR` menyimpan tiga record dengan slot teracak dan kunci berbeda
+  yang harus diurutkan untuk memperoleh token. Analisis manajemen record, pulihkan token, dan susun flag
+  `LKS{pwn_<token>}`.'
+scenario: Aplikasi latihan ini menyimpan data dalam record heap dan menampilkan kembali record yang sudah
+  dibebaskan. Ikuti alur alokasi, pengisian slot, dan pembebasan. Data token di blob dibagi ke tiga record
+  yang harus diurutkan berdasarkan slot.
+objectives:
+- Mengenali pola alokasi, free, dan penggunaan kembali record heap.
+- Mengurutkan record berdasarkan slot dan mendekode setiap potongan empat byte.
+- Menggabungkan potongan sesuai panjang token untuk menyusun flag.
+topics:
+- Heap records
+- Use-after-free
+- Record reassembly
+tools:
+- objdump
+- Ghidra
+- GDB
+- Python
+learning_objectives:
+- Memahami risiko membaca atau menulis memori heap yang sudah dibebaskan.
+- Melatih rekonstruksi data yang tersebar di beberapa record.
+- Membedakan urutan fisik record dengan indeks slot logis.
+tags:
+- elf
+- heap
+- use-after-free
+hints:
+- id: h1
+  text: Cari string `PWN-010 heap records loaded` dan `heap records reassembled` untuk menemukan `main`
+    dan `win`.
+- id: h2
+  text: Tiga record masing-masing 8 byte berisi slot, key, dua byte padding, dan empat byte data. Urutan
+    slot tidak sama dengan urutan record di blob.
+- id: h3
+  text: Blob `PWN010HR` berisi length, count=3, padding, lalu tiga record. Sort record menurut slot, XOR
+    empat byte data dengan key record, gabungkan, dan ambil sepanjang length.
+flag: LKS{pwn_heap_rec_408}
+files:
+- path: public/heap_records
+  name: heap_records
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

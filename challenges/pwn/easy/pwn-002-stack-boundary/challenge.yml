@@ -1,0 +1,56 @@
+id: PWN-002
+name: Stack Boundary
+slug: pwn-002-stack-boundary
+category: pwn
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`stack_boundary` adalah ELF64 x86-64 yang membaca tepat satu byte terlalu banyak ke buffer
+  32 byte. Off-by-one tersebut dapat menyentuh guard di batas stack. Jalur `win` menyimpan token di blob
+  `PWN002SB`. Tentukan batas yang terlampaui, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: Sebuah utilitas latihan membaca input karakter demi karakter dengan loop `<=` alih-alih `<`.
+  Perbedaan satu iterasi inilah yang menjadi celah. Lakukan analisis statis pada artefak untuk memahami
+  batas buffer dan data token yang dilindungi checksum.
+objectives:
+- Menemukan loop pembacaan yang mengalami off-by-one.
+- Menentukan byte batas yang harus dikirim agar guard berubah.
+- Memulihkan token dari blob `PWN002SB` setelah memvalidasi checksum.
+topics:
+- Off-by-one
+- Stack boundary
+- Input loop analysis
+tools:
+- objdump
+- Ghidra
+- readelf
+- GDB
+- Python
+learning_objectives:
+- Mengenali kesalahan batas loop `<=` pada buffer berukuran tetap.
+- Memahami bagaimana satu byte berlebih dapat mengubah variabel di sebelah buffer.
+- Melatih ekstraksi data terenkode dari binary yang di-strip.
+tags:
+- elf
+- off-by-one
+- stack
+hints:
+- id: h1
+  text: Cari string `PWN-002 boundary reader` dan `stack boundary crossed` untuk menemukan fungsi utama
+    dan `win`.
+- id: h2
+  text: Loop input berjalan dari indeks 0 sampai 32 inklusif pada buffer 32 byte; guard dibandingkan dengan
+    0x42.
+- id: h3
+  text: Blob `PWN002SB` berisi length, add_key, 16 byte target, dan checksum. Kurangi setiap byte target
+    dengan add_key modulo 256.
+flag: LKS{pwn_boundary_275}
+files:
+- path: public/stack_boundary
+  name: stack_boundary
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

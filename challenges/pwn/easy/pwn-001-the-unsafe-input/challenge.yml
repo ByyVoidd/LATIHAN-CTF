@@ -1,0 +1,57 @@
+id: PWN-001
+name: The Unsafe Input
+slug: pwn-001-the-unsafe-input
+category: pwn
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: Artefak `unsafe_input` adalah program ELF 64-bit x86-64 bergaya pembaca input latihan. Program
+  menyalin input pengguna ke buffer stack berukuran 32 byte tanpa memeriksa panjang, lalu menyimpan guard
+  tepat setelah buffer. Jalur `win` mendekode token dari blob `PWN001UI`. Analisis binernya, pahami overflow
+  yang terjadi, lalu pulihkan token dan susun flag `LKS{pwn_<token>}`.
+scenario: Pembuat lab menyiapkan pembaca input sederhana untuk latihan klasik stack overflow. Tidak ada
+  layanan jaringan dan tidak ada source code yang diberikan. Kamu dapat menganalisis artefak secara statis,
+  atau menjalankannya hanya di sandbox Linux terisolasi tanpa jaringan untuk memastikan konsep.
+objectives:
+- Mengidentifikasi buffer stack dan panjang input yang tidak dibatasi.
+- Menemukan jalur `win` serta blob token `PWN001UI` di dalam ELF.
+- Memvalidasi checksum blob dan memulihkan token untuk menyusun flag.
+topics:
+- Stack buffer overflow
+- Unsafe input handling
+- ELF static analysis
+tools:
+- readelf
+- objdump
+- Ghidra
+- Python
+- checksec
+learning_objectives:
+- Memahami mengapa input tanpa batas ke buffer stack dapat menimpa data bersebelahan.
+- Melatih pembacaan ELF64 dan pencarian blob terstruktur di `.rodata`.
+- Menyadari bahwa menjalankan binary rentan hanya boleh dilakukan di sandbox terisolasi.
+tags:
+- elf
+- stack-overflow
+- unsafe-input
+hints:
+- id: h1
+  text: Periksa jenis ELF, arsitektur, dan simbol/string `PWN-001 unsafe input reader`; cari juga penanda
+    `unsafe input accepted`.
+- id: h2
+  text: Fungsi `main` memakai buffer 32 byte lalu membaca hingga 256 byte. Guard setelah buffer diperiksa
+    sebelum `win()` dipanggil.
+- id: h3
+  text: 'Blob `PWN001UI` berukuran 30 byte: length, key, 16 byte target, lalu checksum FNV-1a 32-bit.
+    XOR setiap byte target dengan key untuk panjang token.'
+flag: LKS{pwn_unsafe_read_481}
+files:
+- path: public/unsafe_input
+  name: unsafe_input
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

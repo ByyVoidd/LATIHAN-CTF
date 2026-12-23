@@ -1,0 +1,57 @@
+id: PWN-008
+name: NX Is Watching
+slug: pwn-008-nx-is-watching
+category: pwn
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`nx_is_watching` mengaktifkan NX sehingga stack tidak dapat dieksekusi. Overflow return
+  address tetap mungkin, tetapi eksekusi harus diarahkan melalui gadget atau ROP menuju `win`. Blob `PWN008NX`
+  menyimpan token dengan transformasi rotasi dan XOR. Pahami konsep ROP, pulihkan token, dan susun flag
+  `LKS{pwn_<token>}`.'
+scenario: NX memblokir eksekusi shellcode di stack. Program latihan ini menyediakan jalur `win` di kode
+  yang sudah ada, sehingga rantai return-oriented dapat memanggilnya tanpa menyuntikkan kode baru. Analisis
+  transformasi token dan mitigasi yang terpasang pada artefak.
+objectives:
+- Mengidentifikasi bahwa stack tidak dapat dieksekusi (NX aktif).
+- Menjelaskan bagaimana ROP memakai gadget di kode yang sudah ada untuk mencapai `win`.
+- Menginversi transformasi rotasi-XOR pada blob `PWN008NX`.
+topics:
+- NX mitigation
+- Return-oriented programming
+- ROP gadgets
+tools:
+- checksec
+- objdump
+- Ghidra
+- ROPgadget
+- Python
+learning_objectives:
+- Memahami perbedaan eksekusi stack dan eksekusi kode yang sudah ada.
+- Memahami peran gadget seperti `pop rdi; ret` dalam rantai ROP.
+- Terbiasa memeriksa mitigasi sebelum menentukan strategi exploit.
+tags:
+- elf
+- nx
+- rop
+hints:
+- id: h1
+  text: Periksa `checksec` atau flag GNU_STACK; NX aktif. Cari string `PWN-008 NX enabled` dan `NX bypassed
+    with return-oriented chain`.
+- id: h2
+  text: Karena stack tidak executable, return address harus diarahkan ke gadget/`win` yang sudah ada di
+    segment kode.
+- id: h3
+  text: 'Blob `PWN008NX` berisi length, key, step, padding, 16 byte target, dan checksum. Untuk setiap
+    byte: XOR target dengan `(key + i*step) mod 256`, lalu rotasi kanan sejauh `(i % 3) + 1`.'
+flag: LKS{pwn_nx_rop_193}
+files:
+- path: public/nx_is_watching
+  name: nx_is_watching
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

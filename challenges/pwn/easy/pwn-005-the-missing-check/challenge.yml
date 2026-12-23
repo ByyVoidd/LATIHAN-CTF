@@ -1,0 +1,54 @@
+id: PWN-005
+name: The Missing Check
+slug: pwn-005-the-missing-check
+category: pwn
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`missing_check` membaca indeks dari argumen dan mengakses tabel delapan byte tanpa batas
+  atas. Indeks di luar 0..7 dapat membaca guard di sebelah tabel. Jalur `win` memakai blob `PWN005MC`.
+  Temukan indeks yang melewati batas, pulihkan token, dan susun flag `LKS{pwn_<token>}`.'
+scenario: Program latihan ini memeriksa indeks negatif tetapi lupa memeriksa indeks yang terlalu besar.
+  Tabel kecil berada di stack dan guard tepat setelahnya. Pelajari akses out-of-bounds tersebut serta
+  data token yang dilindungi checksum di dalam artefak.
+objectives:
+- Menemukan pemeriksaan indeks yang hanya memeriksa batas bawah.
+- Menentukan indeks out-of-bounds yang membaca guard dan memicu `win`.
+- Memulihkan token dari blob `PWN005MC` dengan shift yang tersimpan.
+topics:
+- Out-of-bounds access
+- Missing bounds check
+- Stack layout
+tools:
+- objdump
+- Ghidra
+- readelf
+- Python
+learning_objectives:
+- Memahami bahwa pemeriksaan `idx < 0` saja tidak cukup untuk array.
+- Mengenali akses out-of-bounds sebagai primitive baca/tulis.
+- Melatih dekode tabel dengan offset dan kunci sederhana.
+tags:
+- elf
+- out-of-bounds
+- bounds-check
+hints:
+- id: h1
+  text: Cari string `PWN-005` yang memuat pesan penggunaan dan `missing upper bound accepted`.
+- id: h2
+  text: Tabel berukuran 8 byte dan guard bernilai 0x42 berada setelahnya. Indeks 8 akan membaca guard
+    tersebut.
+- id: h3
+  text: Blob `PWN005MC` menyimpan length, shift, key, padding, 16 byte target, dan checksum. Token byte
+    ke-i adalah `target[(i+shift) % length] ^ key`.
+flag: LKS{pwn_bounds_742}
+files:
+- path: public/missing_check
+  name: missing_check
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,55 @@
+id: PWN-003
+name: Integer Confusion
+slug: pwn-003-integer-confusion
+category: pwn
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`integer_confusion` memeriksa panjang input sebagai signed integer, lalu meneruskannya ke
+  operasi memori yang mengharapkan ukuran unsigned. Nilai negatif dapat lolos pemeriksaan `len > 32`.
+  Jalur `win` memakai blob `PWN003IC`. Analisis konversi tipe tersebut, pulihkan token, dan susun flag
+  `LKS{pwn_<token>}`.'
+scenario: Utilitas latihan ini tampak membatasi input menjadi 32 byte, tetapi pemeriksaan hanya menolak
+  nilai yang lebih besar dari 32. Penanganan nilai negatif tidak ada. Artefak tidak memerlukan layanan
+  jaringan; pelajari bagaimana integer confusion terjadi dan buktikan token yang dilindungi checksum.
+objectives:
+- Mengidentifikasi pemeriksaan signed length yang tidak menolak nilai negatif.
+- Menelusuri konversi nilai negatif ke ukuran unsigned pada operasi memori.
+- Memulihkan token dari blob `PWN003IC` dan menyusun flag.
+topics:
+- Integer overflow
+- Signed/unsigned confusion
+- Memory safety
+tools:
+- objdump
+- Ghidra
+- readelf
+- Python
+learning_objectives:
+- Memahami bahaya mencampur tipe signed dan unsigned pada panjang buffer.
+- Mengenali pola pemeriksaan satu sisi yang tidak lengkap.
+- Melatih validasi checksum dan dekode transformasi bertahap.
+tags:
+- elf
+- integer
+- signed-unsigned
+hints:
+- id: h1
+  text: Temukan `PWN-003 signed length reader` dan periksa bagaimana argumen pertama diubah menjadi `int`.
+- id: h2
+  text: Pemeriksaan hanya menolak `len > 32`; nilai negatif akan dikonversi menjadi `size_t` sangat besar
+    saat dipakai sebagai panjang.
+- id: h3
+  text: Blob `PWN003IC` menyimpan length, key, target, dan checksum. Token byte ke-i adalah `(target[i]
+    + key + i*7) mod 256`.
+flag: LKS{pwn_signed_604}
+files:
+- path: public/integer_confusion
+  name: integer_confusion
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none
