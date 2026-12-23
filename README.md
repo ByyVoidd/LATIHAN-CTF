@@ -50,6 +50,12 @@ CTF-lab2027/
 │   ├── validate_challenges.py
 │   ├── seed_db.py           # mendukung --category web / forensics / cryptography / reverse / pwn
 │   ├── lab_manager.py       # start/stop/status/logs/check lab Docker
+│   ├── start-backend.ps1    # jalankan backend lokal (Windows)
+│   ├── start-frontend.ps1   # jalankan frontend Vite lokal (Windows)
+│   ├── start-platform.ps1   # jalankan backend + frontend + health check
+│   ├── stop-platform.ps1    # hentikan proses platform milik proyek
+│   ├── health-check.ps1     # wrapper health check lokal
+│   ├── health_check.py      # health check live + deep smoke test
 │   ├── verify_challenges.py # verifier utama per kategori (default: web)
 │   └── xss_bot.mjs          # admin bot terbatas untuk WEB-014
 ├── tests/                   # disiapkan untuk tes integrasi/keamanan lanjutan
@@ -59,7 +65,8 @@ CTF-lab2027/
 │   ├── DIGITAL_FORENSICS.md
 │   ├── CRYPTOGRAPHY.md
 │   ├── REVERSE_ENGINEERING.md
-│   └── PWN.md
+│   ├── PWN.md
+│   └── LOCAL_DEVELOPMENT.md
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -68,6 +75,16 @@ CTF-lab2027/
 ## Menjalankan secara lokal
 
 Prasyarat: Python 3.12, Node.js 20.19+ (dites di Node 26), Git Bash atau terminal setara. Untuk challenge lab diperlukan Docker Engine/Desktop dengan Docker Compose. E2E dan WEB-014 memerlukan Google Chrome.
+
+Untuk Windows, gunakan script lokal berikut dan panduan lengkap di [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-platform.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\health-check.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\stop-platform.ps1
+```
+
+Script memeriksa dependency, port, konfigurasi `.env`, database, dan kesehatan platform; tidak mencetak secret dan tidak menghapus database. Perintah manual di bawah tetap berlaku.
 
 ### 1. Backend
 
