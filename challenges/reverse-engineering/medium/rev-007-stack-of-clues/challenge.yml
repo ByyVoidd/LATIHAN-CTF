@@ -1,0 +1,56 @@
+id: REV-007
+name: Stack of Clues
+slug: rev-007-stack-of-clues
+category: reverse-engineering
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`stack_assembler` menyimpan token dalam beberapa potongan kecil di `.rodata`. Saat runtime,
+  program menyalin potongan ke slot lokal di stack berdasarkan field slot, lalu fungsi lain menggabungkannya
+  menjadi satu string. Analisis stack frame dan data yang disalin, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Program latihan ini dikompilasi dengan frame pointer agar struktur stack mudah diamati. Tiga
+  potongan token tersimpan dalam urutan acak di tabel, dan fungsi perakitan menerima potongan tersebut
+  sebagai argumen.
+objectives:
+- Memahami pembagian variabel lokal dan argumen pada stack frame.
+- Menentukan bagaimana field slot memetakan potongan ke slot 0, 1, dan 2.
+- Merakit ulang token dari potongan dan membentuk flag.
+topics:
+- Stack frame
+- Local variables and arguments
+- Memory layout
+tools:
+- Ghidra
+- objdump
+- GDB
+- hex editor
+- Python
+learning_objectives:
+- Mengenali prologue/epilogue dan akses variabel lokal melalui `rbp` pada binary yang memakai frame pointer.
+- Memahami konvensi register argumen x86-64 untuk fungsi dengan beberapa parameter.
+- Membaca struktur array kecil di `.rodata` dan memetakannya kembali ke logika program.
+tags:
+- elf
+- stack-frame
+- gdb
+hints:
+- id: h1
+  text: Binary ini di-strip tetapi masih memakai frame pointer. Amati prologue `main` dan fungsi pembantu
+    untuk melihat bagaimana argumen dan buffer lokal ditempatkan di stack.
+- id: h2
+  text: Setiap potongan terdiri dari 1 byte slot, 3 byte padding, dan 4 byte data. Program menyalin potongan
+    ke slot lokal berdasarkan nilai slot-nya, bukan berdasarkan urutan di tabel.
+- id: h3
+  text: Di blob `REV007ST`, urutan potongan di file adalah slot 2, slot 0, lalu slot 1. Susun potongan
+    menurut slot 0, 1, 2 dan potong pada byte NUL.
+flag: LKS{rev_frame_815}
+files:
+- path: public/stack_assembler
+  name: stack_assembler
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

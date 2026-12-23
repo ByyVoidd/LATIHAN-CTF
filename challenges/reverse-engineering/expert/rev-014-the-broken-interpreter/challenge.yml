@@ -1,0 +1,56 @@
+id: REV-014
+name: The Broken Interpreter
+slug: rev-014-the-broken-interpreter
+category: reverse-engineering
+difficulty: expert
+author: Tim Lab LKS CTF
+version: 1
+points: 1000
+description: '`interp14_broken` berisi interpreter register kustom dengan instruksi 4 byte. Salah satu
+  handler rotasi berperilaku berlawanan dari yang mungkin diharapkan encoder, sehingga hasil eksekusi
+  hanya bisa dipulihkan dengan memahami semantik handler yang sebenarnya. Rekonstruksi instruction set,
+  emulasikan program, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Sebuah interpreter latihan memiliki delapan register, memori 256 byte, flag perbandingan, dan
+  lompatan bersyarat. Bytecode diawali lompatan yang melewati instruksi decoy. Analis tidak boleh berasumsi
+  pada nama opcode; perilaku handler di dispatch adalah sumber kebenaran.
+objectives:
+- Merekonstruksi format instruksi 4 byte, register, memori, dan opcode interpreter.
+- Memahami perilaku sebenarnya handler rotasi dan lompatan bersyarat.
+- Mengemulasikan bytecode sampai HALT untuk memperoleh token dan membentuk flag.
+topics:
+- Custom interpreter
+- Instruction set semantics
+- Control flow reconstruction
+tools:
+- Ghidra
+- objdump
+- GDB
+- Python
+learning_objectives:
+- Membedakan maksud encoder dari perilaku aktual handler di binary.
+- Memodelkan register, zero flag, dan target lompatan pada interpreter sederhana.
+- Menangani instruksi decoy dan alur lompatan yang tidak linier.
+tags:
+- elf
+- interpreter
+- bytecode
+hints:
+- id: h1
+  text: Dispatch di `run_vm` membaca satu instruksi 4 byte berisi `(op, a, b, unused)`. Petakan setiap
+    opcode ke efeknya pada delapan register atau memori.
+- id: h2
+  text: Tiga instruksi pertama adalah `MOVI r7, 1`, `JNZ r7, 3`, dan satu instruksi decoy yang dilewati.
+    Setelah itu setiap karakter memakai urutan `MOVI`, `MOVI`, `XOR`, `ROT`, `STORE`.
+- id: h3
+  text: 'Perhatikan handler opcode `0x04`: ia merotasi register ke KANAN sejauh `b & 7`. Emulasikan seluruh
+    instruksi sampai `0x0b` HALT, lalu baca `mem[0:out_len]`.'
+flag: LKS{rev_interp_637}
+files:
+- path: public/interp14_broken
+  name: interp14_broken
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,61 @@
+id: REV-015
+name: The Final Reconstruction
+slug: rev-015-the-final-reconstruction
+category: reverse-engineering
+difficulty: expert
+author: Tim Lab LKS CTF
+version: 1
+points: 1000
+description: '`final15_reconstruct` adalah tantangan akhir yang menggabungkan analisis statis dan dinamis.
+  Binary C++ teroptimasi menjalankan transformasi stateful dengan empat S-box yang dipilih oleh state
+  LCG, rotasi bergantung state, XOR, dan penambahan byte rendah. Rekonstruksi data flow dan control flow
+  secara menyeluruh, balik transformasinya, lalu susun flag `LKS{rev_<token>}`.'
+scenario: 'Tahap akhir latihan reverse engineering memberikan binary yang telah dioptimasi dan di-strip.
+  Tidak ada satu trik tunggal: analis harus memahami bagaimana state LCG memengaruhi pilihan S-box, jumlah
+  rotasi, XOR, dan penambahan, lalu merekonstruksi token dari blob target. Pengamatan dynamic dapat membantu
+  memverifikasi urutan pembaruan state.'
+objectives:
+- Merekonstruksi alur state LCG dan bagaimana empat selector diturunkan darinya.
+- Memodelkan transformasi nibble dengan empat S-box, rotasi, XOR, dan penambahan byte rendah.
+- Membalik seluruh transformasi secara tepat dan menyusun flag `LKS{rev_<token>}`.
+topics:
+- Comprehensive program analysis
+- Data flow and control flow
+- Stateful transformation
+tools:
+- Ghidra
+- objdump
+- GDB
+- readelf
+- Python
+learning_objectives:
+- Menggabungkan analisis statis dan dinamis untuk memverifikasi dugaan alur data.
+- Membalik komposisi transformasi yang parameternya diturunkan dari state global.
+- Membaca dan memvalidasi tabel S-box jamak serta memetakan inverse-nya.
+tags:
+- elf
+- cpp
+- stateful-transformation
+hints:
+- id: h1
+  text: 'Temukan string `final: accepted` dan `final: rejected` untuk masuk ke fungsi utama. Di dalamnya
+    ada helper yang memilih salah satu dari empat S-box berdasarkan state, lalu menerapkan rotasi, XOR,
+    dan penambahan.'
+- id: h2
+  text: Blob `REV015FN` berisi panjang uint32, seed uint32 `0x15F1A307`, empat S-box masing-masing 16
+    byte, target 32 byte, dan checksum. State diperbarui dengan `state = state * 1103515245 + 12345` sebelum
+    memilih S-box.
+- id: h3
+  text: 'Untuk setiap indeks: `sel = (state >> 24) & 3`, `rot = ((state >> 16) & 3) + 1`, `xor = (state
+    >> 8) & 0xff`, `add = state & 0xff`. Balik urutannya: kurangi `add`, XOR dengan `xor`, rotasi ke kanan
+    sejauh `rot`, lalu inverse S-box yang dipilih oleh `sel`.'
+flag: LKS{rev_reconstruction_307}
+files:
+- path: public/final15_reconstruct
+  name: final15_reconstruct
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

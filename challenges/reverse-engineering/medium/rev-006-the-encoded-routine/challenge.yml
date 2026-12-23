@@ -1,0 +1,55 @@
+id: REV-006
+name: The Encoded Routine
+slug: rev-006-the-encoded-routine
+category: reverse-engineering
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: Artefak `routine_engine` memakai rutin transformasi per-indeks yang menggabungkan penjumlahan,
+  rotasi kiri, dan XOR sebelum membandingkan hasilnya dengan tabel target. Rekonstruksi algoritme dari
+  disassembly, balik setiap tahap, lalu susun flag `LKS{rev_<token>}`.
+scenario: Sebuah modul pemeriksaan rutin menggunakan posisi indeks sebagai bagian dari kunci transformasi.
+  Konstanta dan pola rotasi berubah mengikuti indeks, sehingga analis tidak bisa hanya menginversi satu
+  operasi yang sama untuk semua byte.
+objectives:
+- Merekonstruksi rutin transformasi byte yang bergantung pada indeks.
+- Mengekstrak tabel target dan memvalidasi checksum blob.
+- Membalik urutan transformasi untuk mendapatkan token dan membentuk flag.
+topics:
+- Algorithm reconstruction
+- Data transformation
+- Bit rotation
+tools:
+- Ghidra
+- objdump
+- hex editor
+- Python
+learning_objectives:
+- Memahami bagaimana indeks loop dapat berfungsi sebagai bagian dari kunci transformasi.
+- Terbiasa membalik komposisi fungsi dengan urutan terbalik.
+- Melatih ketelitian membaca konstanta dan operator modulo 256.
+tags:
+- elf
+- algorithm
+- bit-rotation
+hints:
+- id: h1
+  text: Di dalam loop validasi, setiap byte input ditambah nilai yang bergantung pada indeks, lalu dirotasi
+    dan di-XOR sebelum dibandingkan.
+- id: h2
+  text: Rumus encoder-nya adalah `((ch + 17*i + 9) & 0xFF)`, kemudian rotasi kiri sejauh `(i % 3) + 1`,
+    lalu XOR dengan `0xA7 ^ ((i * 13) & 0xFF)`.
+- id: h3
+  text: 'Balik urutannya: XOR dulu dengan mask indeks, rotasi ke kanan, lalu kurangi `17*i + 9` modulo
+    256. Blob `REV006RT` memuat panjang dan tabel target 32 byte.'
+flag: LKS{rev_routine_643}
+files:
+- path: public/routine_engine
+  name: routine_engine
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -9,7 +9,8 @@ Platform latihan Capture The Flag lokal untuk persiapan LKS SMK bidang Cyber Sec
 - **Phase 3A — Web Exploitation:** selesai — 15 challenge (5 Easy, 5 Medium, 3 Hard, 2 Expert), termasuk 10 lab Docker terisolasi, verifier otomatis, dokumentasi, dan pengujian.
 - **Phase 3B — Digital Forensics:** selesai — 15 challenge statis berbasis artefak (5 Easy, 5 Medium, 3 Hard, 2 Expert), tanpa lab Docker, dengan metadata lengkap, hint bertahap, writeup, verifier otomatis, dokumentasi, dan pengujian.
 - **Phase 3C — Cryptography:** selesai — 15 challenge statis (5 Easy, 5 Medium, 3 Hard, 2 Expert) mencakup cipher klasik, encoding, XOR, RSA, nonce reuse, hash, padding, signature, weak PRNG, dan rantai kriptografis, dengan metadata lengkap, hint bertahap, writeup, verifier otomatis, dokumentasi, dan pengujian.
-- **Phase 3D–3F:** kategori lain belum dimulai.
+- **Phase 3D — Reverse Engineering:** selesai — 15 challenge statis berbasis binary ELF64 x86-64 (5 Easy, 5 Medium, 3 Hard, 2 Expert) tanpa lab Docker, mencakup strings, perbandingan XOR, branch, transformasi byte, analisis simbol, rutin per-indeks, stack frame, FNV-1a dari sidik compiler, FSM, analisis dinamis, VM bytecode, Rust PIE teroptimasi, transformasi berlapis, interpreter register, dan rekonstruksi stateful, dengan metadata lengkap, hint bertahap, writeup, verifier otomatis, dokumentasi, dan pengujian.
+- **Phase 3E–3F:** kategori lain belum dimulai.
 
 Phase 2 mencakup backend FastAPI, database SQLite dengan migrasi Alembic, autentikasi lokal, API challenge, validasi flag, hint bertahap, file download, review setelah solved, dashboard, scoreboard, dan frontend React untuk seluruh alur inti.
 
@@ -23,7 +24,7 @@ Phase 2 mencakup backend FastAPI, database SQLite dengan migrasi Alembic, autent
 - Challenge berbasis folder: `challenge.yml`, artefak publik, writeup, dan `verify.py`.
 - Skor default: Easy 100, Medium 250, Hard 500, Expert 1000. Total 90 challenge = 31.500 poin.
 
-Rancangan lengkap ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Dokumentasi Web Exploitation ada di [docs/WEB_EXPLOITATION.md](docs/WEB_EXPLOITATION.md), dokumentasi Digital Forensics ada di [docs/DIGITAL_FORENSICS.md](docs/DIGITAL_FORENSICS.md), dan dokumentasi Cryptography ada di [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md).
+Rancangan lengkap ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Dokumentasi Web Exploitation ada di [docs/WEB_EXPLOITATION.md](docs/WEB_EXPLOITATION.md), dokumentasi Digital Forensics ada di [docs/DIGITAL_FORENSICS.md](docs/DIGITAL_FORENSICS.md), dokumentasi Cryptography ada di [docs/CRYPTOGRAPHY.md](docs/CRYPTOGRAPHY.md), dan dokumentasi Reverse Engineering ada di [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md).
 
 ## Struktur proyek
 
@@ -34,17 +35,18 @@ CTF-lab2027/
 │   ├── app/                 # API, service, model, schema
 │   ├── config/platform.yml  # kategori, difficulty, poin, batas
 │   ├── migrations/          # Alembic
-│   ├── tests/               # 42 tes backend + fixture WEB-900
+│   ├── tests/               # 50 tes backend + fixture WEB-900
 │   └── pyproject.toml
 ├── challenges/
 │   ├── web/                 # 15 challenge Web Exploitation (Phase 3A)
 │   ├── forensics/           # 15 challenge Digital Forensics (Phase 3B)
-│   └── cryptography/        # 15 challenge Cryptography (Phase 3C)
+│   ├── cryptography/        # 15 challenge Cryptography (Phase 3C)
+│   └── reverse-engineering/ # 15 challenge Reverse Engineering (Phase 3D)
 ├── infrastructure/          # disiapkan untuk Phase 4–5
 ├── scripts/
 │   ├── migrate.py
 │   ├── validate_challenges.py
-│   ├── seed_db.py           # mendukung --category web / forensics / cryptography
+│   ├── seed_db.py           # mendukung --category web / forensics / cryptography / reverse
 │   ├── lab_manager.py       # start/stop/status/logs/check lab Docker
 │   ├── verify_challenges.py # verifier utama per kategori (default: web)
 │   └── xss_bot.mjs          # admin bot terbatas untuk WEB-014
@@ -53,7 +55,8 @@ CTF-lab2027/
 │   ├── ARCHITECTURE.md
 │   ├── WEB_EXPLOITATION.md
 │   ├── DIGITAL_FORENSICS.md
-│   └── CRYPTOGRAPHY.md
+│   ├── CRYPTOGRAPHY.md
+│   └── REVERSE_ENGINEERING.md
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -77,10 +80,11 @@ cp .env.example .env
 .venv/Scripts/python scripts/seed_db.py --category web
 .venv/Scripts/python scripts/seed_db.py --category forensics
 .venv/Scripts/python scripts/seed_db.py --category cryptography
+.venv/Scripts/python scripts/seed_db.py --category reverse
 .venv/Scripts/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-`seed_db.py --category <kategori>` hanya mem-validasi dan menonaktifkan challenge pada kategori yang dipilih, tanpa membutuhkan kategori lain. Seed bersifat idempoten: seed ulang tidak membuat duplikat dan tidak menghapus progres pengguna, termasuk saat seed `--category forensics` atau `--category cryptography` dijalankan setelah kategori lain ter-seed. Untuk fixture pengujian lama, gunakan `--challenges-root backend/tests/fixtures/challenges --allow-incomplete`; E2E saat ini memakai katalog Web asli (`WEB-002`). Challenge Digital Forensics dan Cryptography tidak memerlukan Docker dan dapat diunduh langsung dari halaman challenge.
+`seed_db.py --category <kategori>` hanya mem-validasi dan menonaktifkan challenge pada kategori yang dipilih, tanpa membutuhkan kategori lain. Alias `--category reverse` di-resolve ke key platform `reverse-engineering`. Seed bersifat idempoten: seed ulang tidak membuat duplikat dan tidak menghapus progres pengguna, termasuk saat seed `--category forensics`, `--category cryptography`, atau `--category reverse` dijalankan setelah kategori lain ter-seed. Untuk fixture pengujian lama, gunakan `--challenges-root backend/tests/fixtures/challenges --allow-incomplete`; E2E saat ini memakai katalog Web asli (`WEB-002`). Challenge Digital Forensics, Cryptography, dan Reverse Engineering tidak memerlukan Docker dan dapat diunduh langsung dari halaman challenge.
 
 ### 2. Frontend
 
@@ -123,6 +127,9 @@ Lab hanya bind ke loopback dan tidak memberikan akses internet, Docker socket, a
 # Validasi katalog Cryptography
 .venv/Scripts/python scripts/validate_challenges.py --category cryptography
 
+# Validasi katalog Reverse Engineering (alias reverse -> reverse-engineering)
+.venv/Scripts/python scripts/validate_challenges.py --category reverse
+
 # Pemeriksaan statis + verifier Web + lab yang sudah aktif
 .venv/Scripts/python scripts/verify_challenges.py
 
@@ -134,6 +141,9 @@ Lab hanya bind ke loopback dan tidak memberikan akses internet, Docker socket, a
 
 # Pemeriksaan lengkap Cryptography (15 challenge statis tanpa Docker)
 .venv/Scripts/python scripts/verify_challenges.py --category cryptography
+
+# Pemeriksaan lengkap Reverse Engineering (15 challenge statis tanpa Docker)
+.venv/Scripts/python scripts/verify_challenges.py --category reverse
 ```
 
 Verifier per challenge juga dapat dijalankan langsung, misalnya:
@@ -142,6 +152,7 @@ Verifier per challenge juga dapat dijalankan langsung, misalnya:
 .venv/Scripts/python challenges/web/easy/web-002-header-trio/solution/verify.py
 .venv/Scripts/python challenges/forensics/easy/for-001-double-identity/solution/verify.py
 .venv/Scripts/python challenges/cryptography/easy/cry-001-alphabet-in-disguise/solution/verify.py
+.venv/Scripts/python challenges/reverse-engineering/easy/rev-001-strings-dont-lie/solution/verify.py
 ```
 
 Untuk challenge lab, jalankan lab terkait terlebih dahulu. Verifier tidak mencetak flag di laporan utama dan mengembalikan exit code `0` hanya bila verifikasi berhasil.
@@ -149,7 +160,7 @@ Untuk challenge lab, jalankan lab terkait terlebih dahulu. Verifier tidak mencet
 ## Pengujian
 
 ```bash
-# Backend: 42 tes
+# Backend: 50 tes
 cd backend
 ../.venv/Scripts/python -m pytest
 
@@ -166,7 +177,7 @@ npm run test:e2e
 
 Status pengujian Phase 3A:
 
-- Backend: 29 tes lulus pada saat penyelesaian Phase 3A (total saat ini 42 tes termasuk Phase 3B dan 3C).
+- Backend: 29 tes lulus pada saat penyelesaian Phase 3A (total saat ini 50 tes termasuk Phase 3B, 3C, dan 3D).
 - Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
 - E2E Chrome headless: 3 skenario lulus (register, login, download, hint 1–2, submit salah/benar, review, dashboard, scoreboard, guest, mobile).
 - Katalog Web: 15 challenge valid, distribusi 5/5/3/2.
@@ -192,6 +203,17 @@ Status pengujian Phase 3C:
 - Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
 - Regresi Web: 5 verifier statis PASS, 10 lab SKIP tanpa `--with-labs`; regresi Forensics: 15 PASS, 0 FAIL, 0 SKIP.
 
+Status pengujian Phase 3D:
+
+- Katalog Reverse Engineering: 15 challenge valid, distribusi 5/5/3/2, total 5.250 poin, 16 artefak publik (15 ELF64 x86-64 + `run_note.txt`), 45 hint.
+- `validate_challenges.py --category reverse`: 15 challenge valid; alias `reverse` di-resolve ke `reverse-engineering` tanpa mengubah key platform.
+- `verify_challenges.py --category reverse`: 10 PASS pemeriksaan statis, 15 PASS verifier, 0 FAIL, 0 SKIP, Docker lab 0/0.
+- Seluruh 15 verifier juga diuji menolak artefak yang diubah dan tidak mencetak flag pada kondisi tersebut.
+- Seed `--category reverse` dua kali pada database demo: seed pertama membuat 15 challenge/45 hint/16 file, seed ulang memperbarui 15 challenge tanpa duplikat; total 61 challenge, 2 user, 2 solve, 4 attempt, dan 4 hint unlock lama tetap utuh.
+- Backend: 50 tes lulus (42 tes lama + 8 tes Phase 3D).
+- Frontend: typecheck lulus, 5 unit test lulus, build produksi lulus.
+- Regresi Web: 5 verifier statis PASS, 10 lab SKIP tanpa `--with-labs`; regresi Forensics dan Cryptography: masing-masing 15 PASS, 0 FAIL, 0 SKIP.
+
 ## Catatan keamanan
 
 - Jangan commit `.env`, `data/`, atau file database.
@@ -202,6 +224,6 @@ Status pengujian Phase 3C:
 
 ## Langkah berikutnya
 
-1. **Phase 3D–3F:** Reverse Engineering, Pwn, OSINT (15 challenge per kategori).
+1. **Phase 3E–3F:** Pwn dan OSINT (15 challenge per kategori).
 2. **Phase 4:** seed 90 challenge, integrasi penuh, ekspansi lab manager.
 3. **Phase 5:** QA keamanan/fungsi, Docker Compose platform, dokumentasi final.

@@ -226,9 +226,10 @@ def main() -> int:
 
     settings = get_settings()
     platform = load_platform_config()
-    if args.category not in platform.category_map:
+    resolved_category = platform.resolve_category_key(args.category)
+    if resolved_category not in platform.category_map:
         parser.error(f"Kategori tidak dikenal: {args.category}")
-    category = args.category
+    category = resolved_category
     category_label = platform.category_map[category].label
     challenge_root = (args.challenges_root or settings.resolved_challenge_root).resolve()
     report = Report()

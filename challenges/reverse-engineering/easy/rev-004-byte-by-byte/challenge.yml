@@ -1,0 +1,55 @@
+id: REV-004
+name: Byte by Byte
+slug: rev-004-byte-by-byte
+category: reverse-engineering
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`byte_transform` memeriksa input dengan transformasi byte bertahap: XOR lalu penambahan
+  modulo 256. Temukan konstanta dan urutan transformasi di disassembly, balik prosesnya, dan susun flag
+  `LKS{rev_<token>}`.'
+scenario: Program validasi kecil melakukan transformasi per byte sebelum membandingkan hasilnya dengan
+  tabel target. Karena urutan operasi tidak komutatif, membalik urutan yang salah akan menghasilkan token
+  yang tidak valid.
+objectives:
+- Mengidentifikasi urutan operasi transformasi byte pada loop validasi.
+- Mengekstrak parameter dan tabel target dari blob di `.rodata`.
+- Membalik transformasi untuk memulihkan token dan memverifikasinya.
+topics:
+- Byte transformation
+- Arithmetic and XOR
+- Static analysis
+tools:
+- objdump
+- Ghidra
+- hex editor
+- Python
+learning_objectives:
+- Memahami bahwa operasi XOR dan penjumlahan modulo tidak saling menggantikan.
+- Terbiasa membaca konstanta langsung di instruksi assembly dan menghubungkannya ke fungsi.
+- Melatih inversi transformasi dengan urutan terbalik.
+tags:
+- elf
+- byte-transform
+- xor
+hints:
+- id: h1
+  text: Cari loop yang membandingkan setiap byte argumen dengan tabel di `.rodata`; perhatikan dua operasi
+    yang dikenakan pada byte sebelum perbandingan.
+- id: h2
+  text: Konstanta yang terlihat adalah XOR dengan `0x5C` lalu penambahan `3` modulo 256. Urutan di kode
+    adalah XOR terlebih dahulu, baru penambahan.
+- id: h3
+  text: Untuk membaliknya, kurangi byte target dengan `3` modulo 256 terlebih dahulu, baru XOR dengan
+    `0x5C`. Blob `REV004BY` menyimpan panjang, kedua konstanta, dan 16 byte target.
+flag: LKS{rev_noise_731}
+files:
+- path: public/byte_transform
+  name: byte_transform
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

@@ -1,0 +1,56 @@
+id: REV-013
+name: Multi-Layer Transformation
+slug: rev-013-multi-layer-transformation
+category: reverse-engineering
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`layer13_transform` menerapkan beberapa lapisan transformasi sebelum membandingkan input:
+  substitusi nibble dengan S-box 16 byte, rotasi kiri bergantung indeks, XOR dengan byte atas LCG, lalu
+  pembalikan urutan byte. Rekonstruksi seluruh lapisan data flow, balik urutannya, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Program pemeriksa tidak memakai satu enkripsi besar, melainkan rangkaian lapisan kecil yang
+  masing-masing mudah dikenali. Kesalahan umum adalah membalik lapisan dalam urutan yang salah atau lupa
+  bahwa state LCG tetap harus dimajukan untuk setiap indeks asli.
+objectives:
+- Mengidentifikasi setiap lapisan transformasi dan urutan penerapannya.
+- Mengekstrak S-box, seed LCG, dan target dari blob serta memvalidasi checksum.
+- Membalik seluruh lapisan dalam urutan terbalik untuk memulihkan token.
+topics:
+- Multi-stage transformation
+- Data flow analysis
+- S-box and LCG
+tools:
+- Ghidra
+- objdump
+- Python
+- hex editor
+learning_objectives:
+- Memecah rutin menjadi lapisan-lapisan kecil dan membalik komposisi secara sistematis.
+- Memahami S-box nibble serta cara membangun tabel inversnya.
+- Menjaga sinkronisasi generator pseudorandom saat melakukan dekode.
+tags:
+- elf
+- sbox
+- lcg
+hints:
+- id: h1
+  text: 'Loop utama memproses input per byte: substitusi dua nibble lewat S-box 16 byte, rotasi kiri sejauh
+    `(i % 3) + 1`, lalu XOR dengan byte dari LCG. Setelah itu seluruh hasil dibalik urutannya sebelum
+    dibandingkan.'
+- id: h2
+  text: Blob `REV013ML` menyimpan panjang, seed LCG `0x5EED1301`, 16 byte S-box, 16 byte target, dan checksum.
+    LCG memakai `state = state * 1664525 + 1013904223` dan XOR memakai `(state >> 24) & 0xff`.
+- id: h3
+  text: Untuk indeks asli `i`, ambil byte target ke-`(len - 1 - i)`, majukan LCG sekali, XOR dengan byte
+    atas state, rotasi ke kanan `(i % 3) + 1`, lalu terapkan inverse S-box pada kedua nibble.
+flag: LKS{rev_strata_508}
+files:
+- path: public/layer13_transform
+  name: layer13_transform
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

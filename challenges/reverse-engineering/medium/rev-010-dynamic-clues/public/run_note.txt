@@ -1,0 +1,7 @@
+Dynamic probe artifact (Linux x86-64 ELF).
+Run only in an isolated environment, for example WSL or a throwaway container
+with network disabled and no host secrets mounted.
+Suggested isolation pattern: docker run --rm --network none --read-only
+--cap-drop ALL --memory 64m --pids-limit 64 -v "$PWD:/work:ro"
+debian:stable-slim /work/dyn_probe
+Observe stdout and trace how the result value is produced.

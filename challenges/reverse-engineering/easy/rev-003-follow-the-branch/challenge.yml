@@ -1,0 +1,56 @@
+id: REV-003
+name: Follow the Branch
+slug: rev-003-follow-the-branch
+category: reverse-engineering
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`branch_path` memeriksa argumen melalui beberapa gerbang cabang berurutan: panjang, byte
+  awal, byte akhir, byte tengah, lalu keseluruhan isi. Telusuri percabangan di disassembly, pulihkan tabel
+  byte yang di-XOR, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Program latihan ini sengaja menampilkan pesan kegagalan yang berbeda untuk setiap tahap pemeriksaan.
+  Pesan tersebut membantu memetakan control flow, tetapi nilai pembandingnya tetap disimpan dalam bentuk
+  ter-encode di dalam artefak.
+objectives:
+- Memetakan urutan pemeriksaan cabang dan pesan kegagalan yang terkait.
+- Mengekstrak serta men-decode tabel byte yang menjadi acuan seluruh gerbang.
+- Menyusun flag dari token yang lolos semua cabang.
+topics:
+- Conditional control flow
+- Disassembly
+- String comparison
+tools:
+- objdump
+- Ghidra
+- GNU strings
+- Python
+- GDB
+learning_objectives:
+- Memahami bagaimana percabangan bersyarat diterjemahkan ke instruksi compare dan jump.
+- Terbiasa memakai pesan kegagalan sebagai petunjuk struktur control flow.
+- Melihat bahwa beberapa pemeriksaan parsial dapat disatukan menjadi satu tabel byte yang sama.
+tags:
+- elf
+- control-flow
+- branch-analysis
+hints:
+- id: h1
+  text: 'Jalankan binary dengan beberapa argumen pendek dan panjang untuk melihat pesan `branch: ... gate
+    failed` yang berbeda-beda.'
+- id: h2
+  text: Setiap cabang membandingkan argumen dengan byte dari tabel yang sama. Cari magic `REV003BR` di
+    `.rodata` dan ikuti referensi ke tabel tersebut.
+- id: h3
+  text: Tabel berisi 24 byte yang di-XOR dengan satu kunci. Decode seluruh tabel, lalu periksa byte ke-0,
+    byte terakhir, dan byte ke-6 untuk mencocokkan gerbang yang ada di disassembly.
+flag: LKS{rev_branch_590}
+files:
+- path: public/branch_path
+  name: branch_path
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

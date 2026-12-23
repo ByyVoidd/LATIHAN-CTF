@@ -1,0 +1,56 @@
+id: REV-005
+name: The Unexpected Function
+slug: rev-005-the-unexpected-function
+category: reverse-engineering
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`unexpected_module` adalah binary C++ yang masih menyimpan simbol fungsi. Di antara beberapa
+  fungsi decoy terdapat satu fungsi pemeriksa sebenarnya yang memakai rotasi dan XOR atas tabel target.
+  Identifikasi fungsi yang tepat, pulihkan token, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Binary modul latihan ini tidak di-strip agar analis dapat berlatih membaca simbol dan struktur
+  program. Ada fungsi-fungsi pendamping yang tidak menentukan hasil akhir; fokuslah pada fungsi yang dipanggil
+  oleh jalur penerimaan.
+objectives:
+- Mengidentifikasi simbol fungsi yang relevan dan membedakannya dari decoy.
+- Membaca transformasi rotasi-XOR di dalam fungsi pemeriksa.
+- Memulihkan token dan menyusun flag yang benar.
+topics:
+- Function identification
+- Symbols
+- Program structure
+tools:
+- nm
+- objdump
+- Ghidra
+- GNU strings
+- Python
+learning_objectives:
+- Memanfaatkan tabel simbol untuk mempercepat navigasi binary yang tidak di-strip.
+- Membedakan fungsi decoy dari fungsi yang benar-benar mengendalikan input.
+- Memahami inversi rotasi bit dan XOR pada level byte.
+tags:
+- elf
+- c++
+- symbols
+hints:
+- id: h1
+  text: Gunakan `nm -C` pada binary dan cari nama fungsi yang mencolok; akan terlihat `unexpected_gate`
+    beserta beberapa fungsi decoy.
+- id: h2
+  text: Lihat fungsi `main` atau ikuti referensi ke `unexpected_gate`. Hanya fungsi itu yang mengembalikan
+    nilai benar untuk input yang tepat.
+- id: h3
+  text: Di dalam `unexpected_gate`, setiap byte target dirotasi ke kanan sejauh field rotasi lalu di-XOR
+    dengan kunci. Blob `REV005UF` menyimpan panjang, kunci, rotasi, dan 16 byte target.
+flag: LKS{rev_signal_286}
+files:
+- path: public/unexpected_module
+  name: unexpected_module
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

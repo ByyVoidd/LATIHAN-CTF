@@ -1,0 +1,56 @@
+id: REV-001
+name: Strings Don't Lie
+slug: rev-001-strings-dont-lie
+category: reverse-engineering
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: Artefak `beacon_strings` adalah program ELF 64-bit x86-64 statis bergaya beacon latihan.
+  Di dalam bagian data baca-saja terdapat catatan lapangan yang memuat sebuah lookup code. Lakukan inspeksi
+  statis untuk menemukan lookup code tersebut, lalu susun flag dengan format `LKS{rev_<token>}`.
+scenario: Tim analis menerima satu beacon latihan yang sudah tidak dipakai lagi. Tidak ada source code
+  dan tidak ada layanan jaringan. Semua petunjuk yang dibutuhkan berada di dalam artefak statis, termasuk
+  catatan lapangan yang ditulis oleh pembuat beacon.
+objectives:
+- Memastikan format dan metadata dasar artefak ELF tanpa menjalankannya.
+- Menemukan dan mengekstrak lookup code dari bagian data statis artefak.
+- Menyusun flag dari lookup code sesuai format yang ditentukan.
+topics:
+- Static binary analysis
+- ELF metadata
+- String extraction
+tools:
+- GNU strings
+- readelf
+- objdump
+- Ghidra
+- Python
+learning_objectives:
+- Memahami bahwa string yang tidak dipakai di alur utama tetap dapat muncul di bagian .rodata.
+- Terbiasa membaca metadata ELF dan menghubungkannya dengan hasil ekstraksi string.
+- Berhati-hati membedakan token mentah dengan flag lengkap yang harus dirakit.
+tags:
+- elf
+- strings
+- static-analysis
+hints:
+- id: h1
+  text: Mulai dengan memeriksa jenis artefak dan menjalankan `strings` pada file; perhatikan baris yang
+    memuat penanda catatan lapangan.
+- id: h2
+  text: Lookup code berada setelah teks `lookup code = ` di bagian `.rodata`. Gunakan `strings -t x` atau
+    `readelf -x .rodata` bila ingin melihat offset dan isi mentahnya.
+- id: h3
+  text: Ambil nilai setelah `lookup code = ` sampai akhir baris. Nilai itu hanya memuat huruf kecil, angka,
+    dan garis bawah; bungkus menjadi `rev_<token>` sebelum membentuk flag.
+flag: LKS{rev_lantern_204}
+files:
+- path: public/beacon_strings
+  name: beacon_strings
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

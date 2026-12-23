@@ -1,0 +1,55 @@
+id: REV-011
+name: Virtual Instructions
+slug: rev-011-virtual-instructions
+category: reverse-engineering
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`vm11_runner` tidak menjalankan logika validasi secara langsung di kode native. Ia menafsirkan
+  bytecode kustom dengan stack, memori 256 byte, dan sekumpulan opcode aritmetika. Rekonstruksi semantik
+  instruction set, emulasikan program bytecode, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Sebuah mesin virtual kecil ditanam di dalam binary untuk memeriksa input. Kode bytecode disimpan
+  di `.rodata` bersama magic blob. Analis perlu memetakan setiap opcode ke handler `switch`, lalu menjalankan
+  bytecode di emulator sendiri atau di debugger.
+objectives:
+- Mengidentifikasi dispatch loop VM dan memetakan opcode ke handler-nya.
+- Mengekstrak bytecode beserta header panjang dan memvalidasi checksum blob.
+- Mengemulasikan bytecode sampai `HALT` untuk memperoleh token dan membentuk flag.
+topics:
+- Custom bytecode
+- Virtual machine
+- Instruction decoding
+tools:
+- Ghidra
+- objdump
+- GDB
+- Python
+learning_objectives:
+- Memetakan instruksi bytecode melalui `switch` dispatch dan efeknya pada stack serta memori.
+- Memahami batasan stack, instruction pointer, dan operand immediate.
+- Menggunakan emulator kecil untuk merekonstruksi output deterministik.
+tags:
+- elf
+- bytecode
+- virtual-machine
+hints:
+- id: h1
+  text: Cari loop `while (ip < code_len)` di `run_vm`. Di dalamnya ada `switch (op)` dengan handler untuk
+    push, dup, xor, add, rotate, store, load, swap, dan halt.
+- id: h2
+  text: Blob `REV011VM` berisi magic 8 byte, `out_len` 1 byte, padding 1 byte, `code_len` uint16, area
+    kode 128 byte, dan checksum. `code_len` dihitung dalam byte, bukan jumlah instruksi 4 byte.
+- id: h3
+  text: Program bytecode membentuk setiap karakter dengan pola `PUSH a; PUSH b; XOR; PUSH c; ADD; STORE
+    i`. Emulasikan stack dan memori 256 byte sampai opcode `0x09` (HALT), lalu baca `mem[0:out_len]`.
+flag: LKS{rev_orbit_729}
+files:
+- path: public/vm11_runner
+  name: vm11_runner
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

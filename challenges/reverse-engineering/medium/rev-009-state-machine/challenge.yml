@@ -1,0 +1,55 @@
+id: REV-009
+name: State Machine
+slug: rev-009-state-machine
+category: reverse-engineering
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`fsm_runner` memakai finite state machine untuk menerima satu string. Tabel transisi di
+  `.rodata` memuat edge valid dan beberapa edge decoy menuju state buntu. Rekonstruksi graph transisi,
+  temukan satu-satunya jalur dari state awal ke state accept, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Sebuah mesin status latihan memproses karakter input satu per satu. State berubah mengikuti
+  tabel edge, dan hanya state tertentu yang dianggap menerima. Ada beberapa transisi palsu yang sengaja
+  mengarah ke state tanpa jalan keluar.
+objectives:
+- Mengekstrak tabel transisi dan parameter state awal serta state accept.
+- Membangun graph FSM dan memisahkan jalur penerima dari edge decoy.
+- Menyusun flag dari label karakter pada jalur penerima yang unik.
+topics:
+- Finite state machine
+- State transitions
+- Control flow reconstruction
+tools:
+- Ghidra
+- objdump
+- Python
+- hex editor
+learning_objectives:
+- Memodelkan tabel transisi sebagai graph dan melakukan pencarian jalur.
+- Memahami bagaimana program memilih transisi berdasarkan pasangan state dan karakter.
+- Mengenali edge decoy yang tidak mengarah ke state penerima.
+tags:
+- elf
+- fsm
+- graph
+hints:
+- id: h1
+  text: Program memeriksa input karakter demi karakter dan memperbarui satu variabel state. Cari tabel
+    edge di `.rodata` dan struktur loop yang mencari pasangan `from` serta `ch`.
+- id: h2
+  text: Blob `REV009FS` berisi `state_count`, `edge_count`, `start`, `accept`, 32 record edge (`from`,
+    `to`, `char`, padding), dan checksum. Hanya 20 record pertama yang valid.
+- id: h3
+  text: Mulai dari state 0 dan cari jalur ke state 14. Edge menuju state 20-24 adalah buntu; hanya ada
+    satu jalur yang sampai ke state accept. Baca karakter pada edge tersebut.
+flag: LKS{rev_state_route_64}
+files:
+- path: public/fsm_runner
+  name: fsm_runner
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

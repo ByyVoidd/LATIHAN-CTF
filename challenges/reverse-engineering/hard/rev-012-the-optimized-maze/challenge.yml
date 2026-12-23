@@ -1,0 +1,56 @@
+id: REV-012
+name: The Optimized Maze
+slug: rev-012-the-optimized-maze
+category: reverse-engineering
+difficulty: hard
+author: Tim Lab LKS CTF
+version: 1
+points: 500
+description: '`maze12_optimized` adalah binary Rust yang dioptimalkan, di-strip, dan bertipe PIE. Alur
+  validasinya menggunakan stream xorshift64 untuk menutupi tabel target. Rekonstruksi fungsi utama dari
+  sisa string dan pola instruksi teroptimasi, pulihkan stream-nya, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Binary Rust ini dibangun dengan optimisasi tinggi dan LTO sehingga banyak fungsi kecil hilang
+  atau di-inline. Analis harus menemukan loop perbandingan melalui string sukses/gagal, memahami state
+  yang di-update setiap byte, lalu merekonstruksi token.
+objectives:
+- Menemukan fungsi `main` dan loop validasi pada binary Rust PIE yang stripped dan teroptimisasi.
+- Merekonstruksi pembaruan state xorshift64 serta relasinya dengan target byte.
+- Memulihkan token dan menyusun flag `LKS{rev_<token>}`.
+topics:
+- Optimized binary
+- Rust reverse engineering
+- Function reconstruction
+tools:
+- Ghidra
+- objdump
+- readelf
+- GDB
+- Python
+learning_objectives:
+- Mengenali ciri binary Rust modern seperti runtime std, string panic, dan PIE.
+- Mengikuti data flow xorshift di tengah kode yang telah dioptimasi.
+- Menggunakan kombinasi analisis statis dan dynamic breakpoint untuk memastikan rekonstruksi.
+tags:
+- elf
+- rust
+- optimized
+hints:
+- id: h1
+  text: 'Cari string `maze: access granted` dan `maze: access denied`; xref dari string tersebut akan
+    membawa ke fungsi utama yang sudah dioptimasi.'
+- id: h2
+  text: 'Loop validasi memakai state 64-bit yang diperbarui dengan xorshift: `state ^= state << 13; state
+    ^= state >> 7; state ^= state << 17`. State awal dan target ada di blob `REV012MZ`.'
+- id: h3
+  text: Blob `REV012MZ` berisi magic 8 byte, panjang uint32, seed uint64 little-endian, 16 byte target,
+    dan checksum. Untuk setiap byte, hasilnya `target[i] ^ (state & 0xff)` setelah state diperbarui.
+flag: LKS{rev_maze_941}
+files:
+- path: public/maze12_optimized
+  name: maze12_optimized
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

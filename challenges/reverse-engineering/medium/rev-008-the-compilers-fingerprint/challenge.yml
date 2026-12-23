@@ -1,0 +1,56 @@
+id: REV-008
+name: The Compiler's Fingerprint
+slug: rev-008-the-compilers-fingerprint
+category: reverse-engineering
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`compiler_print` mengikat token dengan sidik compiler yang dipakai saat binary dibangun.
+  Kunci XOR diturunkan dari string versi compiler melalui hash FNV-1a 32-bit. Temukan sidik compiler tersebut
+  di artefak, hitung kuncinya, pulihkan token, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Sebuah rutin validasi memakai `__VERSION__` sebagai bagian dari kunci. Analis perlu membaca
+  artefak compiler (section `.comment`), memahami fungsi hash yang dipakai, lalu meniru perhitungan kunci
+  tersebut untuk mendekode tabel.
+objectives:
+- Menemukan sidik compiler dan memahami bagaimana versi compiler tertanam di ELF.
+- Merekonstruksi fungsi hash FNV-1a 32-bit dan pembentukan kunci byte.
+- Mendekode tabel XOR untuk memperoleh token dan menyusun flag.
+topics:
+- Compiler artifacts
+- ELF sections and symbols
+- FNV-1a hash
+tools:
+- readelf
+- nm
+- objdump
+- Ghidra
+- Python
+learning_objectives:
+- Mengenali section `.comment` sebagai sumber informasi toolchain.
+- Membedakan prologue/epilogue serta pola akses string compiler pada binary optimized.
+- Mengimplementasikan ulang hash FNV-1a 32-bit dan memakai byte-byte kuncinya.
+tags:
+- elf
+- compiler
+- hash
+hints:
+- id: h1
+  text: Binary ini tidak di-strip. Cari simbol `compiler_signature` dan lihat string apa yang dikembalikannya;
+    lalu periksa section `.comment` dengan `readelf -p .comment`.
+- id: h2
+  text: Fungsi `fnv1a` memakai offset basis `2166136261` dan prime `16777619` pada 32-bit. Key yang dihasilkan
+    dipakai per byte sebagai `(key >> (8 * (i & 3))) & 0xff`.
+- id: h3
+  text: Ambil versi `15.2.0` dari sidik compiler, hitung FNV-1a atas string versi itu, lalu XOR 16 byte
+    tabel pada blob `REV008CF` dengan byte key yang berulang setiap 4 posisi.
+flag: LKS{rev_compiler_372}
+files:
+- path: public/compiler_print
+  name: compiler_print
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

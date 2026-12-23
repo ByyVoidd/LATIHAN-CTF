@@ -5,6 +5,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 PLATFORM_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "platform.yml"
+CATEGORY_ALIASES = {"reverse": "reverse-engineering"}
 
 
 class CategoryConfig(BaseModel):
@@ -77,6 +78,10 @@ class PlatformConfig(BaseModel):
 
     def difficulty_points(self, difficulty: str) -> int:
         return self.difficulties[difficulty].points
+
+    def resolve_category_key(self, value: str) -> str:
+        """Resolve a CLI-friendly category alias to its configured key."""
+        return CATEGORY_ALIASES.get(value, value)
 
     @property
     def max_points(self) -> int:

@@ -43,9 +43,10 @@ def main() -> int:
     platform = load_platform_config()
     categories = None
     if args.category:
-        if args.category not in platform.category_map:
+        resolved_category = platform.resolve_category_key(args.category)
+        if resolved_category not in platform.category_map:
             parser.error(f"Kategori tidak dikenal: {args.category}")
-        categories = {args.category}
+        categories = {resolved_category}
     challenge_root = (args.challenges_root or settings.resolved_challenge_root).resolve()
     database = Database(settings.sqlalchemy_database_url)
 

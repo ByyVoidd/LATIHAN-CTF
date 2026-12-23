@@ -1,0 +1,56 @@
+id: REV-002
+name: The Hidden Comparison
+slug: rev-002-the-hidden-comparison
+category: reverse-engineering
+difficulty: easy
+author: Tim Lab LKS CTF
+version: 1
+points: 100
+description: '`compare_gate` menerima satu argumen dan hanya mencetak `accepted` jika argumen cocok dengan
+  tabel perbandingan yang di-XOR di dalam artefak ELF statis. Pulihkan token yang diharapkan dengan menganalisis
+  alur validasi dan tabel di `.rodata`, lalu susun flag `LKS{rev_<token>}`.'
+scenario: Sebuah gerbang validasi latihan tidak menyimpan teks jawaban secara langsung. Nilai yang dibandingkan
+  dengan input telah diubah sebelum ditanam di binary. Analis harus memulihkan nilai asli dari tabel dan
+  memastikan integritas data tersebut.
+objectives:
+- Menemukan tabel perbandingan dan rutinitas dekode di dalam binary.
+- Memulihkan token asli dari byte ter-XOR dan memvalidasi checksum blob.
+- Menunjukkan bahwa token tersebut benar-benar diterima oleh logika program.
+topics:
+- Input validation
+- String comparison
+- XOR obfuscation
+tools:
+- objdump
+- Ghidra
+- hex editor
+- Python
+- GDB
+learning_objectives:
+- Memahami bagaimana perbandingan string dapat disamarkan dengan transformasi byte sederhana.
+- Terbiasa mengikuti alur `length check` lalu `per-byte comparison` di disassembly.
+- Memanfaatkan checksum untuk memastikan blob yang dianalisis tidak berubah.
+tags:
+- elf
+- xor
+- input-validation
+hints:
+- id: h1
+  text: Jalankan binary dengan argumen acak dan perhatikan pesan yang muncul; lalu cari string `accepted`
+    dan `rejected` di disassembly untuk menemukan fungsi validasinya.
+- id: h2
+  text: Di sekitar loop perbandingan ada struktur data dengan magic `REV002CM`, diikuti panjang token,
+    satu byte kunci XOR, 24 byte tabel, dan checksum 32-bit.
+- id: h3
+  text: Setiap byte tabel di-XOR dengan kunci yang sama. Setelah didekode, pastikan FNV-1a atas 34 byte
+    pertama blob sama dengan uint32 little-endian di offset 34.
+flag: LKS{rev_riverstone_419}
+files:
+- path: public/compare_gate
+  name: compare_gate
+  content_type: application/octet-stream
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none

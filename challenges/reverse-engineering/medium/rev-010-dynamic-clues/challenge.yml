@@ -1,0 +1,60 @@
+id: REV-010
+name: Dynamic Clues
+slug: rev-010-dynamic-clues
+category: reverse-engineering
+difficulty: medium
+author: Tim Lab LKS CTF
+version: 1
+points: 250
+description: '`dyn_probe` adalah ELF64 statis yang dirancang untuk pengamatan runtime. Saat dijalankan
+  di lingkungan terisolasi, program mencetak beberapa baris diagnostik dan sebuah nilai `result=`. Kaitkan
+  output tersebut dengan struktur data di `.rodata`, pulihkan token, dan susun flag `LKS{rev_<token>}`.'
+scenario: Analis menerima binary probe beserta catatan cara menjalankannya dengan aman. Binary ini hanya
+  buatan laboratorium dan tidak membutuhkan jaringan. Pengamatan runtime atau tracing dilakukan di lingkungan
+  terisolasi tanpa host mount dan tanpa akses jaringan.
+objectives:
+- Menjalankan artefak secara aman di lingkungan terisolasi lalu mengamati output-nya.
+- Menghubungkan output `result=` dengan array kata di `.rodata` melalui tracing atau disassembly.
+- Memulihkan token dan membentuk flag `LKS{rev_<token>}`.
+topics:
+- Dynamic analysis
+- Runtime observation
+- Program tracing
+tools:
+- WSL atau container terisolasi
+- GDB
+- ltrace
+- objdump
+- Ghidra
+- Python
+learning_objectives:
+- Membiasakan isolasi lingkungan sebelum menjalankan artefak yang belum dikenal.
+- Menggabungkan observasi output runtime dengan analisis statis untuk memahami transformasi data.
+- Menggunakan breakpoint atau tracing untuk membaca nilai sebelum dicetak.
+tags:
+- elf
+- dynamic-analysis
+- tracing
+hints:
+- id: h1
+  text: Baca `run_note.txt` lebih dulu, lalu jalankan binary di lingkungan terisolasi. Perhatikan baris
+    `result=` yang muncul di stdout.
+- id: h2
+  text: Output tersebut dihasilkan dari array `words` di blob `REV010DY`. Setiap word menyimpan indeks
+    di byte tinggi dan data ter-XOR `0x5A` di byte rendah.
+- id: h3
+  text: Untuk setiap `i` sampai panjang token, ambil low byte `words[i] & 0xff` lalu XOR dengan `0x5A`.
+    Cara ini sama dengan yang dilakukan loop `putchar` di binary.
+flag: LKS{rev_dyn_trace_512}
+files:
+- path: public/dyn_probe
+  name: dyn_probe
+  content_type: application/octet-stream
+- path: public/run_note.txt
+  name: run_note.txt
+  content_type: text/plain
+solution:
+  writeup: solution/WRITEUP.md
+  verify: solution/verify.py
+lab:
+  type: none
