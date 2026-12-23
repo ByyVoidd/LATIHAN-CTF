@@ -184,7 +184,7 @@ export function ChallengeDetailPage() {
     return (
       <>
         <Link to="/challenges" className="back-link">
-          ← Semua challenge
+          ← Challenges
         </Link>
         <ErrorPanel
           title="Challenge tidak dapat dimuat"
@@ -202,61 +202,53 @@ export function ChallengeDetailPage() {
   return (
     <div className="detail-page">
       <Link to="/challenges" className="back-link">
-        ← Semua challenge
+        ← Challenges
       </Link>
 
-      <header className="detail-head">
-        <div className="detail-badges">
-          <CategoryBadge category={detail.category} meta={meta} />
-          <DifficultyBadge difficulty={detail.difficulty} meta={meta} />
-          <span className="detail-id">{detail.id}</span>
-        </div>
-        <h1>{detail.name}</h1>
-        <p className="detail-meta">
-          Oleh {detail.author} <span aria-hidden="true">·</span> versi {detail.version}
-          <span aria-hidden="true">·</span>
-          {detail.solved ? ' sudah diselesaikan' : ' belum diselesaikan'}
-        </p>
-      </header>
-
       <div className="detail-grid">
-        <div className="detail-main">
-          <section className="panel briefing-panel">
-            <p className="eyebrow">Briefing</p>
-            <p className="briefing-text">{detail.scenario}</p>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Konteks</p>
-                <h2>Deskripsi challenge</h2>
-              </div>
+        <article className="panel detail-main">
+          <header className="detail-head">
+            <div className="detail-badges">
+              <span className="challenge-id">{detail.id}</span>
+              <CategoryBadge category={detail.category} meta={meta} />
+              <DifficultyBadge difficulty={detail.difficulty} meta={meta} />
+              {detail.solved ? <span className="solved-badge">✓ Solved</span> : null}
             </div>
+            <h1>{detail.name}</h1>
+            <p className="detail-meta-line">
+              <strong>{detail.points} pts</strong>
+              <span>{detail.author}</span>
+              <span>v{detail.version}</span>
+              <span>{detail.solved ? 'Sudah diselesaikan' : 'Belum diselesaikan'}</span>
+            </p>
+          </header>
+
+          <section className="detail-section">
+            <h2>Deskripsi</h2>
+            {detail.scenario ? <p className="briefing-text">{detail.scenario}</p> : null}
             <MarkdownContent>{detail.description}</MarkdownContent>
           </section>
 
-          <section className="panel">
-            <h2>Objective</h2>
-            <ul className="check-list">
-              {detail.objectives.map((objective) => (
-                <li key={objective}>
-                  <span className="check-mark" aria-hidden="true">
-                    ▸
-                  </span>
-                  <span>{objective}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {detail.objectives.length > 0 ? (
+            <section className="detail-section">
+              <h2>Objective</h2>
+              <ul className="check-list">
+                {detail.objectives.map((objective) => (
+                  <li key={objective}>
+                    <span className="check-mark" aria-hidden="true">
+                      ▸
+                    </span>
+                    <span>{objective}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Resources</p>
-                <h2>File pendukung</h2>
-              </div>
-              <span className="panel-count">{detail.files.length} file</span>
+          <section className="detail-section">
+            <div className="section-heading">
+              <h2>Files</h2>
+              <span className="muted">{detail.files.length} file</span>
             </div>
             {detail.files.length > 0 ? (
               <ul className="file-list">
@@ -288,19 +280,16 @@ export function ChallengeDetailPage() {
             ) : (
               <p className="muted">
                 Challenge ini tidak memiliki file unduhan. Gunakan target lab atau informasi pada
-                briefing.
+                deskripsi.
               </p>
             )}
           </section>
 
-          <section className="panel" id="hints">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Learning mode</p>
-                <h2>Hint bertahap</h2>
-              </div>
-              <span className="panel-count">
-                {detail.unlocked_hints.length}/{detail.hint_count} terbuka
+          <section className="detail-section" id="hints">
+            <div className="section-heading">
+              <h2>Hints</h2>
+              <span className="muted">
+                {detail.unlocked_hints.length}/{detail.hint_count} unlocked
               </span>
             </div>
 
@@ -308,19 +297,21 @@ export function ChallengeDetailPage() {
               <p className="muted">Challenge ini tidak memiliki hint.</p>
             ) : (
               <>
-                <div className="hint-list">
-                  {detail.unlocked_hints.map((hint) => (
-                    <div className="hint-item" key={hint.id}>
-                      <span className="hint-num" aria-hidden="true">
-                        {String(hint.sequence).padStart(2, '0')}
-                      </span>
-                      <div>
-                        <span className="hint-label">Hint {hint.sequence}</span>
-                        <p>{hint.text}</p>
+                {detail.unlocked_hints.length > 0 ? (
+                  <div className="hint-list">
+                    {detail.unlocked_hints.map((hint) => (
+                      <div className="hint-item" key={hint.id}>
+                        <span className="hint-num" aria-hidden="true">
+                          {String(hint.sequence).padStart(2, '0')}
+                        </span>
+                        <div>
+                          <span className="hint-label">Hint {hint.sequence}</span>
+                          <p>{hint.text}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : null}
 
                 {nextHint && user ? (
                   <div className="hint-next">
@@ -330,7 +321,7 @@ export function ChallengeDetailPage() {
                     </p>
                     <button
                       type="button"
-                      className="btn btn-ghost"
+                      className="btn btn-ghost btn-small"
                       onClick={() => void handleUnlockHint(nextHint)}
                       disabled={unlockingId !== null}
                     >
@@ -343,7 +334,7 @@ export function ChallengeDetailPage() {
                   <div className="hint-next">
                     <p>Masuk untuk membuka hint berikutnya secara bertahap.</p>
                     <Link className="btn btn-ghost btn-small" to={`/login?next=${loginNext}`}>
-                      Masuk
+                      Login
                     </Link>
                   </div>
                 ) : null}
@@ -361,12 +352,9 @@ export function ChallengeDetailPage() {
             )}
           </section>
 
-          <section className="panel submit-panel" id="submit">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Flag validation</p>
-                <h2>Kirim flag</h2>
-              </div>
+          <section className="detail-section submit-panel" id="submit">
+            <div className="section-heading">
+              <h2>Submit Flag</h2>
             </div>
 
             {detail.solved ? (
@@ -410,18 +398,19 @@ export function ChallengeDetailPage() {
                   </button>
                 </div>
                 <p className="field-hint">
-                  {'Format: LKS{...} · Perbandingan case-sensitive · Jawaban salah tidak mengurangi poin.'}
+                  Format: LKS{'{...}'} · Perbandingan case-sensitive · Jawaban salah tidak mengurangi
+                  poin.
                 </p>
               </form>
             ) : (
               <div className="login-cta">
                 <p>Masuk untuk mengirim flag, membuka hint, dan menyimpan progres challenge ini.</p>
                 <div className="login-cta-actions">
-                  <Link to={`/login?next=${loginNext}`} className="btn btn-primary">
-                    Masuk
+                  <Link to={`/login?next=${loginNext}`} className="btn btn-primary btn-small">
+                    Login
                   </Link>
-                  <Link to={`/register?next=${loginNext}`} className="btn btn-ghost">
-                    Daftar
+                  <Link to={`/register?next=${loginNext}`} className="btn btn-ghost btn-small">
+                    Register
                   </Link>
                 </div>
               </div>
@@ -438,12 +427,10 @@ export function ChallengeDetailPage() {
           </section>
 
           {detail.solved ? (
-            <section className="panel review-panel" id="review">
-              <div className="panel-head">
-                <div>
-                  <p className="eyebrow">Terbuka setelah solved</p>
-                  <h2>Pembahasan</h2>
-                </div>
+            <section className="detail-section review-panel" id="review">
+              <div className="section-heading">
+                <h2>Pembahasan</h2>
+                <span className="muted">Terbuka setelah solved</span>
               </div>
               {reviewLoading ? (
                 <div className="review-loading" role="status">
@@ -478,14 +465,13 @@ export function ChallengeDetailPage() {
               ) : null}
             </section>
           ) : null}
-        </div>
+        </article>
 
         <aside className="detail-side">
-          <section className="panel score-panel">
-            <p className="eyebrow">Nilai challenge</p>
-            <div className="big-points">
+          <section className="side-box">
+            <div className="side-points">
               {detail.points}
-              <span>poin</span>
+              <span>points</span>
             </div>
             <div className={`status-line${detail.solved ? ' is-solved' : ''}`}>
               <span aria-hidden="true">{detail.solved ? '✓' : '○'}</span>
@@ -493,22 +479,21 @@ export function ChallengeDetailPage() {
             </div>
             <div className="score-facts">
               <div>
-                <span>Hint</span>
+                <span>Hints</span>
                 <strong>
                   {detail.unlocked_hints.length}/{detail.hint_count}
                 </strong>
               </div>
               <div>
-                <span>File</span>
+                <span>Files</span>
                 <strong>{detail.files.length}</strong>
               </div>
             </div>
           </section>
 
           {detail.lab ? (
-            <section className="panel">
-              <p className="eyebrow">Lab terisolasi</p>
-              <h2>Target layanan</h2>
+            <section className="side-box">
+              <h2>Lab target</h2>
               <code className="lab-target">{detail.lab.target}</code>
               <p className="side-note">
                 Layanan berjalan di container terpisah dan hanya bind ke loopback mesin lokal.
@@ -516,35 +501,46 @@ export function ChallengeDetailPage() {
             </section>
           ) : null}
 
-          <section className="panel">
-            <p className="eyebrow">Materi yang diuji</p>
-            <h2>Topik</h2>
-            <ul className="chip-list">
-              {detail.topics.map((topic) => (
-                <li key={topic} className="chip">
-                  {topic}
-                </li>
-              ))}
-            </ul>
-            <h2 className="side-subhead">Tools yang relevan</h2>
-            <ul className="chip-list">
-              {detail.tools.map((tool) => (
-                <li key={tool} className="chip chip-tool">
-                  {tool}
-                </li>
-              ))}
-            </ul>
-          </section>
+          {detail.topics.length > 0 || detail.tools.length > 0 || detail.learning_objectives.length > 0 ? (
+            <section className="side-box">
+              {detail.topics.length > 0 ? (
+                <>
+                  <h2>Topics</h2>
+                  <ul className="chip-list">
+                    {detail.topics.map((topic) => (
+                      <li key={topic} className="chip">
+                        {topic}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
 
-          <section className="panel">
-            <p className="eyebrow">Learning objectives</p>
-            <h2>Setelah challenge ini</h2>
-            <ul className="side-list">
-              {detail.learning_objectives.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
+              {detail.tools.length > 0 ? (
+                <>
+                  <h2 className="side-subhead">Tools</h2>
+                  <ul className="chip-list">
+                    {detail.tools.map((tool) => (
+                      <li key={tool} className="chip chip-tool">
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+
+              {detail.learning_objectives.length > 0 ? (
+                <>
+                  <h2 className="side-subhead">Learning objectives</h2>
+                  <ul className="side-list">
+                    {detail.learning_objectives.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </section>
+          ) : null}
         </aside>
       </div>
     </div>

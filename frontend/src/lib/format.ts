@@ -80,6 +80,24 @@ export function buildChallengeQuery(params: ChallengeQueryParams): string {
   return query ? `/api/challenges?${query}` : '/api/challenges';
 }
 
+export type CategoryCounts = Record<string, number | null>;
+
+export function visibleCategories(meta: Meta | null, counts: CategoryCounts | null): CategoryMeta[] {
+  if (!meta || !counts) return [];
+  return meta.categories.filter((category) => {
+    if (!(category.key in counts)) return false;
+    const count = counts[category.key];
+    return count === null || count > 0;
+  });
+}
+
+export function catalogTotalFromCounts(counts: CategoryCounts | null): number | null {
+  if (!counts) return null;
+  const values = Object.values(counts);
+  if (values.length === 0 || values.some((value) => value === null)) return null;
+  return values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+}
+
 export function activityDescription(item: ActivityItem): string {
   if (item.type === 'solved') {
     return 'Menyelesaikan challenge';

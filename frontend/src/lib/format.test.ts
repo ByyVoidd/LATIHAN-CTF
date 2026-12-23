@@ -4,10 +4,12 @@ import type { Meta } from '../types';
 import {
   activityDescription,
   buildChallengeQuery,
+  catalogTotalFromCounts,
   categoryPrefix,
   formatBytes,
   safeNextPath,
   totalCatalogChallenges,
+  visibleCategories,
 } from './format';
 
 const meta: Meta = {
@@ -68,6 +70,21 @@ describe('format helpers', () => {
     expect(safeNextPath('https://evil.example')).toBe('/');
     expect(safeNextPath('//evil.example')).toBe('/');
     expect(safeNextPath('/\\evil.example')).toBe('/');
+  });
+
+  it('hides categories without active challenges and includes fallback categories on request failure', () => {
+    const extendedMeta: Meta = {
+      ...meta,
+      categories: [
+        ...meta.categories,
+        { key: 'osint', label: 'OSINT', description: '', order: 3, id_prefix: 'OSINT' },
+      ],
+    };
+    expect(visibleCategories(extendedMeta, { web: 15, pwn: 15, osint: 0 })).toEqual(meta.categories);
+    expect(visibleCategories(extendedMeta, { web: 15, pwn: null, osint: 0 })).toHaveLength(2);
+    expect(visibleCategories(extendedMeta, null)).toEqual([]);
+    expect(catalogTotalFromCounts({ web: 15, forensics: 15, pwn: 15 })).toBe(45);
+    expect(catalogTotalFromCounts({ web: 15, pwn: null })).toBeNull();
   });
 
   it('returns category prefixes and activity descriptions', () => {

@@ -2,16 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
-import { totalCatalogChallenges } from '../lib/format';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', index: '01', end: true },
-  { to: '/challenges', label: 'Challenge', index: '02', end: false },
-  { to: '/scoreboard', label: 'Scoreboard', index: '03', end: false },
+  { to: '/challenges', label: 'Challenges', end: false },
+  { to: '/scoreboard', label: 'Scoreboard', end: false },
 ];
 
 export function Layout() {
-  const { user, meta, metaError, logout, reload } = useAuth();
+  const { user, metaError, logout, reload } = useAuth();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -30,110 +28,77 @@ export function Layout() {
     }
   }
 
-  const catalogCount = totalCatalogChallenges(meta);
-
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <Link to="/" className="brand" aria-label="LKS CTF Training Lab 2027 — Dashboard">
-          <span className="brand-mark" aria-hidden="true">
-            &gt;_
-          </span>
-          <span className="brand-text">
-            <span className="brand-title">LKS CTF LAB</span>
-            <span className="brand-sub">TRAINING / 2027</span>
-          </span>
-        </Link>
+    <div className="app-shell">
+      <header className="navbar">
+        <div className="navbar-inner">
+          <Link to="/challenges" className="brand" aria-label="LKS CTF LAB">
+            <span className="brand-mark" aria-hidden="true" />
+            <span className="brand-name">LKS CTF LAB</span>
+          </Link>
 
-        <nav className="nav" aria-label="Navigasi utama">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-            >
-              <span className="nav-index" aria-hidden="true">
-                {item.index}
-              </span>
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
+          <nav className="nav" aria-label="Navigasi utama">
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
 
-        <div className="sidebar-foot">
-          <div className="sidebar-status">
-            <span className="pulse-dot" aria-hidden="true" />
-            <span>LOCAL LAB ONLINE</span>
-          </div>
-          <p>
-            {catalogCount > 0 ? `${catalogCount} challenge` : 'Katalog challenge'}
-            <br />
-            6 kategori · 4 level
-          </p>
-          <p className="sidebar-version">v0.1 · Phase 2</p>
-        </div>
-      </aside>
-
-      <div className="content">
-        <header className="topbar">
-          <div className="topbar-inner">
-            <div className="topbar-context">
-              <span className="pulse-dot" aria-hidden="true" />
-              <span>LOCAL TRAINING ENVIRONMENT</span>
-              <span className="topbar-sep" aria-hidden="true">
-                /
-              </span>
-              <span className="topbar-addr">127.0.0.1</span>
-            </div>
+          <div className="nav-account">
             {user ? (
-              <div className="user-box">
-                <span className="user-avatar" aria-hidden="true">
-                  {user.username.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="user-copy">
-                  <strong>@{user.username}</strong>
-                  <small>Peserta</small>
-                </span>
+              <>
+                <NavLink
+                  to="/dashboard"
+                  className={({ isActive }) => `nav-user${isActive ? ' is-active' : ''}`}
+                  title="Dashboard"
+                >
+                  <span className="nav-user-name">@{user.username}</span>
+                </NavLink>
                 <button
                   type="button"
                   className="btn btn-ghost btn-small"
                   onClick={() => void handleLogout()}
                   disabled={loggingOut}
                 >
-                  {loggingOut ? 'Keluar...' : 'Keluar'}
+                  {loggingOut ? '...' : 'Logout'}
                 </button>
-              </div>
+              </>
             ) : (
-              <div className="auth-actions">
+              <>
                 <Link to="/login" className="btn btn-ghost btn-small">
-                  Masuk
+                  Login
                 </Link>
                 <Link to="/register" className="btn btn-primary btn-small">
-                  Daftar
+                  Register
                 </Link>
-              </div>
+              </>
             )}
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="page">
-          {metaError ? (
-            <div className="boot-banner" role="alert">
-              <span>{metaError}</span>
-              <button type="button" className="btn btn-ghost btn-small" onClick={() => void reload()}>
-                Muat ulang
-              </button>
-            </div>
-          ) : null}
-          <Outlet />
-        </main>
+      <main className="page">
+        {metaError ? (
+          <div className="banner banner-error" role="alert">
+            <span>{metaError}</span>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => void reload()}>
+              Muat ulang
+            </button>
+          </div>
+        ) : null}
+        <Outlet />
+      </main>
 
-        <footer className="footer">
-          <span>LKS CTF TRAINING LAB 2027</span>
-          <span>Lokal · Simulasi · Etis</span>
-        </footer>
-      </div>
+      <footer className="footer">
+        <span>LKS CTF Training Lab 2027</span>
+        <span>Local training environment</span>
+      </footer>
     </div>
   );
 }

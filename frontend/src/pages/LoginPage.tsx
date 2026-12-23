@@ -50,16 +50,15 @@ export function LoginPage() {
   const usernameMax = meta?.limits.username_max_length ?? 32;
 
   return (
-    <div className="auth-wrap">
+    <div className="auth-page">
       <div className="panel auth-card">
-        <Link to="/" className="auth-back">
+        <Link to="/challenges" className="auth-back">
           ← LKS CTF LAB
         </Link>
-        <p className="eyebrow">Masuk</p>
-        <h1>Lanjutkan latihan.</h1>
+        <p className="eyebrow">Account</p>
+        <h1>Login</h1>
         <p className="auth-lead">
-          Gunakan akun lokal yang kamu buat di mesin ini. Tidak ada data yang dikirim ke layanan
-          eksternal.
+          Masuk dengan akun lokal untuk mengirim flag dan menyimpan progres challenge.
         </p>
 
         {error ? (
@@ -101,14 +100,14 @@ export function LoginPage() {
             className="btn btn-primary btn-block"
             disabled={submitting || !username.trim() || !password}
           >
-            {submitting ? 'Memeriksa...' : 'Masuk'}
+            {submitting ? 'Memeriksa...' : 'Login'}
           </button>
         </form>
 
         <p className="auth-switch">
           Belum punya akun lokal?{' '}
           <Link to={registerHref} className="text-link">
-            Daftar
+            Register
           </Link>
         </p>
       </div>

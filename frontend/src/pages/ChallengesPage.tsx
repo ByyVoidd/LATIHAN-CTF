@@ -4,9 +4,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, getErrorMessage } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { CategoryBadge, DifficultyBadge } from '../components/Badges';
-import { EmptyState, ErrorPanel, LoadingPanel } from '../components/Feedback';
-import { buildChallengeQuery } from '../lib/format';
-import type { ChallengeListResponse } from '../types';
+import { EmptyState, ErrorPanel } from '../components/Feedback';
+import {
+  buildChallengeQuery,
+  catalogTotalFromCounts,
+  visibleCategories,
+  type CategoryCounts,
+} from '../lib/format';
+import type { ChallengeListResponse, Dashboard } from '../types';
 
 const PAGE_SIZE = 12;
 type ParamPatch = Record<string, string | undefined>;
@@ -28,10 +33,62 @@ export function ChallengesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryKey, setRetryKey] = useState(0);
+  const [categoryCounts, setCategoryCounts] = useState<CategoryCounts | null>(null);
+  const [solvedCount, setSolvedCount] = useState<number | null>(null);
 
   useEffect(() => {
     setSearchInput(q);
   }, [q]);
+
+  useEffect(() => {
+    if (!meta) {
+      setCategoryCounts(null);
+      return;
+    }
+
+    let cancelled = false;
+    const loadCounts = async () => {
+      const entries = await Promise.all(
+        meta.categories.map(async (item) => {
+          try {
+            const response = await api.get<ChallengeListResponse>(
+              buildChallengeQuery({ category: item.key, page: 1, limit: 1 }),
+            );
+            return [item.key, response.total] as const;
+          } catch {
+            return [item.key, null] as const;
+          }
+        }),
+      );
+      if (!cancelled) {
+        setCategoryCounts(Object.fromEntries(entries) as CategoryCounts);
+      }
+    };
+    void loadCounts();
+    return () => {
+      cancelled = true;
+    };
+  }, [meta]);
+
+  useEffect(() => {
+    if (!user) {
+      setSolvedCount(null);
+      return;
+    }
+
+    let cancelled = false;
+    api
+      .get<Dashboard>('/api/dashboard')
+      .then((response) => {
+        if (!cancelled) setSolvedCount(response.solved_challenges);
+      })
+      .catch(() => {
+        if (!cancelled) setSolvedCount(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   function updateParams(patch: ParamPatch) {
     const next = new URLSearchParams(searchParams);
@@ -81,81 +138,87 @@ export function ChallengesPage() {
     };
   }, [query, user?.id, retryKey]);
 
+  const availableCategories = visibleCategories(meta, categoryCounts);
+  const totalChallenges = catalogTotalFromCounts(categoryCounts);
   const canReset = Boolean(category || difficulty || q || effectiveStatus);
   const showStatusFilter = Boolean(user);
 
   return (
     <>
-      <header className="page-head">
+      <header className="page-header">
         <div>
-          <p className="eyebrow">Challenge browser</p>
-          <h1>Pilih target. Mulai investigasi.</h1>
-          <p className="page-sub">
-            Filter berdasarkan kategori, tingkat kesulitan, atau status pengerjaanmu.
-          </p>
+          <h1>Challenges</h1>
+          <p className="page-sub">Pilih challenge, analisis targetnya, lalu submit flag.</p>
         </div>
-        {user ? (
-          <div className="head-stat">
-            <span className="head-stat-value">{user.username}</span>
-            <span className="head-stat-label">peserta aktif</span>
+        <div className="header-stats">
+          <div className="header-stat">
+            <strong>{totalChallenges ?? '—'}</strong>
+            <span>Total challenges</span>
           </div>
-        ) : (
-          <Link to="/login" className="btn btn-ghost">
-            Masuk untuk melacak progres
-          </Link>
-        )}
+          {user ? (
+            <div className="header-stat">
+              <strong>{solvedCount ?? '—'}</strong>
+              <span>Solved</span>
+            </div>
+          ) : null}
+        </div>
       </header>
 
-      <section className="panel filter-panel" aria-label="Filter challenge">
-        <form className="search-form" onSubmit={handleSearchSubmit} role="search">
-          <label htmlFor="challenge-search" className="sr-only">
-            Cari challenge
-          </label>
-          <div className="search-box">
-            <span className="search-icon" aria-hidden="true">
-              ⌕
-            </span>
+      <section className="challenge-controls" aria-label="Filter challenge">
+        <div className="category-tabs" role="group" aria-label="Kategori challenge">
+          <button
+            type="button"
+            className={`filter-chip${!category ? ' is-active' : ''}`}
+            aria-pressed={!category}
+            onClick={() => updateParams({ category: undefined, page: undefined })}
+          >
+            All
+          </button>
+          {availableCategories.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`filter-chip${category === item.key ? ' is-active' : ''}`}
+              aria-pressed={category === item.key}
+              onClick={() => updateParams({ category: item.key, page: undefined })}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="filter-bar">
+          <form className="search-form" onSubmit={handleSearchSubmit} role="search">
+            <label htmlFor="challenge-search" className="sr-only">
+              Cari challenge
+            </label>
             <input
               id="challenge-search"
+              className="search-input"
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Cari nama, ID, topik, atau kata kunci..."
+              placeholder="Cari nama challenge..."
               maxLength={100}
               autoComplete="off"
             />
-          </div>
-          <button type="submit" className="btn btn-primary">
-            Cari
-          </button>
-        </form>
-
-        <div className="filter-row">
-          <label className="filter-field">
-            <span>Kategori</span>
-            <select
-              value={category}
-              onChange={(event) => updateParams({ category: event.target.value || undefined, page: undefined })}
-            >
-              <option value="">Semua kategori</option>
-              {meta?.categories.map((item) => (
-                <option key={item.key} value={item.key}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            <button type="submit" className="btn btn-primary btn-small">
+              Search
+            </button>
+          </form>
 
           <label className="filter-field">
             <span>Difficulty</span>
             <select
               value={difficulty}
-              onChange={(event) => updateParams({ difficulty: event.target.value || undefined, page: undefined })}
+              onChange={(event) =>
+                updateParams({ difficulty: event.target.value || undefined, page: undefined })
+              }
             >
-              <option value="">Semua level</option>
+              <option value="">All</option>
               {meta?.difficulties.map((item) => (
                 <option key={item.key} value={item.key}>
-                  {item.label} · {item.points} poin
+                  {item.label}
                 </option>
               ))}
             </select>
@@ -166,18 +229,20 @@ export function ChallengesPage() {
               <span>Status</span>
               <select
                 value={statusParam}
-                onChange={(event) => updateParams({ status: event.target.value || undefined, page: undefined })}
+                onChange={(event) =>
+                  updateParams({ status: event.target.value || undefined, page: undefined })
+                }
               >
-                <option value="">Semua status</option>
-                <option value="unsolved">Belum selesai</option>
-                <option value="solved">Selesai</option>
+                <option value="">All</option>
+                <option value="unsolved">Unsolved</option>
+                <option value="solved">Solved</option>
               </select>
             </label>
           ) : null}
 
           {canReset ? (
             <button type="button" className="btn btn-ghost btn-small reset-button" onClick={resetFilters}>
-              Reset filter
+              Reset
             </button>
           ) : null}
         </div>
@@ -186,63 +251,77 @@ export function ChallengesPage() {
       {!meta && !loading ? (
         <ErrorPanel message="Metadata kategori belum tersedia." />
       ) : loading ? (
-        <div className="challenge-grid" aria-busy="true" aria-label="Memuat challenge">
+        <div className="challenge-list" aria-busy="true" aria-label="Memuat challenge">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div className="challenge-card skeleton-card" key={index}>
+            <div className="challenge-row skeleton-row" key={index}>
+              <div className="skeleton-line skeleton-id" />
               <div className="skeleton-line" />
               <div className="skeleton-line skeleton-short" />
-              <div className="skeleton-line skeleton-title" />
-              <div className="skeleton-line" />
+              <div className="skeleton-line skeleton-short" />
+              <div className="skeleton-line skeleton-short" />
               <div className="skeleton-line skeleton-short" />
             </div>
           ))}
         </div>
       ) : error ? (
         <ErrorPanel
-          message={error}
           title="Challenge gagal dimuat"
+          message={error}
           onRetry={() => setRetryKey((value) => value + 1)}
         />
       ) : data && data.total > 0 ? (
         <>
-          <div className="results-bar">
-            <p>
+          <div className="results-meta">
+            <span>
               Menampilkan{' '}
               <strong>
                 {(data.page - 1) * data.limit + 1}–{Math.min(data.page * data.limit, data.total)}
               </strong>{' '}
               dari <strong>{data.total}</strong> challenge
-            </p>
+            </span>
             {data.pages > 1 ? (
-              <span className="results-page">
-                Halaman {data.page} / {data.pages}
+              <span>
+                Page {data.page} / {data.pages}
               </span>
             ) : null}
           </div>
 
-          <div className="challenge-grid">
+          <div className="challenge-table-head" aria-hidden="true">
+            <span>ID</span>
+            <span>Challenge</span>
+            <span>Category</span>
+            <span>Difficulty</span>
+            <span>Points</span>
+            <span>Status</span>
+          </div>
+
+          <div className="challenge-list">
             {data.items.map((challenge) => (
               <Link
                 key={challenge.id}
                 to={`/challenges/${challenge.id}`}
-                className={`challenge-card cat-${challenge.category}${challenge.solved ? ' is-solved' : ''}`}
+                className={`challenge-row${challenge.solved ? ' is-solved' : ''}`}
               >
-                <div className="challenge-card-top">
+                <span className="challenge-id">{challenge.id}</span>
+                <span className="challenge-name">{challenge.name}</span>
+                <span className="challenge-category">
                   <CategoryBadge category={challenge.category} meta={meta} />
+                </span>
+                <span className="challenge-difficulty">
                   <DifficultyBadge difficulty={challenge.difficulty} meta={meta} />
-                </div>
-                <div className="challenge-card-id">{challenge.id}</div>
-                <h2>{challenge.name}</h2>
-                <p className="challenge-summary">{challenge.summary}</p>
-                <div className="challenge-card-foot">
-                  <span className="points">
-                    <strong>{challenge.points}</strong> pts
-                  </span>
-                  <span className="card-meta">{challenge.hint_count} hint</span>
-                  <span className="card-meta">{challenge.file_count} file</span>
-                  {challenge.has_lab ? <span className="card-meta">lab</span> : null}
-                  {challenge.solved ? <span className="solved-pill">✓ Selesai</span> : null}
-                </div>
+                </span>
+                <span className="challenge-points">
+                  <strong>{challenge.points}</strong> pts
+                </span>
+                <span className="challenge-status">
+                  {challenge.solved ? (
+                    <span className="solved-badge">✓ Solved</span>
+                  ) : (
+                    <span className="unsolved-mark" aria-hidden="true">
+                      —
+                    </span>
+                  )}
+                </span>
               </Link>
             ))}
           </div>
@@ -251,22 +330,22 @@ export function ChallengesPage() {
             <nav className="pagination" aria-label="Navigasi halaman challenge">
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost btn-small"
                 disabled={data.page <= 1}
                 onClick={() => updateParams({ page: String(data.page - 1) })}
               >
-                ← Sebelumnya
+                ← Previous
               </button>
               <span className="pagination-info">
-                {data.page} / {data.pages}
+                Page {data.page} / {data.pages}
               </span>
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost btn-small"
                 disabled={data.page >= data.pages}
                 onClick={() => updateParams({ page: String(data.page + 1) })}
               >
-                Berikutnya →
+                Next →
               </button>
             </nav>
           ) : null}
@@ -276,7 +355,7 @@ export function ChallengesPage() {
           title="Tidak ada challenge yang cocok"
           action={
             canReset ? (
-              <button type="button" className="btn btn-primary" onClick={resetFilters}>
+              <button type="button" className="btn btn-primary btn-small" onClick={resetFilters}>
                 Reset filter
               </button>
             ) : undefined

@@ -67,16 +67,15 @@ export function RegisterPage() {
   const registrationDisabled = meta !== null && !meta.registration_enabled;
 
   return (
-    <div className="auth-wrap">
+    <div className="auth-page">
       <div className="panel auth-card">
-        <Link to="/" className="auth-back">
+        <Link to="/challenges" className="auth-back">
           ← LKS CTF LAB
         </Link>
-        <p className="eyebrow">Daftar akun lokal</p>
-        <h1>Mulai jejak latihanmu.</h1>
+        <p className="eyebrow">Account</p>
+        <h1>Register</h1>
         <p className="auth-lead">
-          Akun ini hanya tersimpan di database lokal lab. Progres, hint, dan skor akan terikat pada
-          akun tersebut.
+          Buat akun lokal untuk menyimpan progres, hint, dan skor di database lab.
         </p>
 
         {registrationDisabled ? (
@@ -122,7 +121,7 @@ export function RegisterPage() {
                   autoComplete="new-password"
                   minLength={passwordMin}
                   maxLength={128}
-                  placeholder="Minimal 10 karakter"
+                  placeholder={`Minimal ${passwordMin} karakter`}
                   required
                 />
               </label>
@@ -144,7 +143,7 @@ export function RegisterPage() {
                 className="btn btn-primary btn-block"
                 disabled={submitting || !username.trim() || !password || !confirmPassword}
               >
-                {submitting ? 'Membuat akun...' : 'Daftar dan mulai'}
+                {submitting ? 'Membuat akun...' : 'Register'}
               </button>
             </form>
           </>
@@ -153,7 +152,7 @@ export function RegisterPage() {
         <p className="auth-switch">
           Sudah punya akun lokal?{' '}
           <Link to={loginHref} className="text-link">
-            Masuk
+            Login
           </Link>
         </p>
       </div>
